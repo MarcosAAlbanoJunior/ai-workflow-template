@@ -36,24 +36,29 @@ três com quatro princípios:
 ├── AGENTS.md                          # fonte única de verdade (lida nativamente pelos agentes)
 ├── .agents/
 │   └── skills/
-│       └── novo-caso-de-uso/
+│       └── exemplo-skill/
 │           └── SKILL.md               # skill portável (convenção aberta Agent Skills)
 ├── ai/
 │   ├── HANDOFF.md                     # estado da sessão para troca de ferramenta/sessão
 │   └── prompts/
-│       └── revisao-de-codigo.md       # prompt reutilizável de exemplo
+│       └── exemplo-prompt.md          # prompt reutilizável (molde)
 ├── .kiro/
 │   ├── steering/
 │   │   └── stack.md                   # orientação específica de ferramenta (opcional)
 │   └── specs/
-│       └── gestao-de-pedidos/         # spec de exemplo
+│       └── exemplo-epico/             # spec de exemplo (molde)
 │           ├── requirements.md        # notação EARS
 │           ├── design.md
 │           └── tasks.md
 └── .github/
     └── instructions/
-        └── testes.instructions.md     # regra com glob específica de ferramenta
+        └── exemplo.instructions.md    # regra com glob específica de ferramenta
 ```
+
+> **Os arquivos de exemplo são moldes auto-documentados.** Em vez de um caso
+> real preenchido, cada `.md` de exemplo descreve *o que deve conter aquele
+> arquivo*, de forma genérica e independente de linguagem ou arquitetura. Abra,
+> leia, substitua os placeholders `<...>` e apague as instruções em citação.
 
 ### Papel de cada peça
 
@@ -75,12 +80,63 @@ três com quatro princípios:
    GitHub) ou clone e reinicie o histórico.
 2. **Preencha o `AGENTS.md`.** Troque os placeholders (`<...>`) pela realidade do
    seu projeto: nome, stack, comandos, convenções.
-3. **Adapte ou remova a spec de exemplo** em `.kiro/specs/gestao-de-pedidos/` e
-   crie a spec da sua primeira feature de verdade.
+3. **Use a spec de exemplo como molde** em `.kiro/specs/exemplo-epico/` para
+   criar a spec do seu primeiro épico de verdade.
 4. **Escreva suas skills** em `.agents/skills/` conforme os procedimentos do time
    forem se repetindo.
 5. **Aponte seu agente para o repositório.** A maioria lê o `AGENTS.md`
    automaticamente; siga a documentação da sua ferramenta.
+
+---
+
+## Do épico à sub-task — o que configurar em cada nível
+
+O **repositório é o global**: nele cabem vários épicos. Pensando na hierarquia de
+um rastreador de issues (ex.: Jira → **Épico → História / Task → Sub-task**), cada
+nível de demanda tem um lugar próprio, para que nada se duplique e cada coisa
+tenha uma fonte de verdade.
+
+```
+REPOSITÓRIO  ── global · vale para TODOS os épicos
+│   AGENTS.md · .agents/skills · .kiro/steering · ai/prompts · .github/instructions
+│   (arquitetura, convenções e skills do projeto inteiro)
+│
+├── ÉPICO = uma spec  →  .kiro/specs/PROJ-42-<epico>/
+│   │   design.md ........... contexto técnico geral do épico (compartilhado)
+│   │   requirements.md ..... visão do épico + todas as histórias
+│   │
+│   ├── HISTÓRIA (PROJ-101)  →  seção em requirements.md + grupo em tasks.md
+│   │   │   critérios de aceite em EARS  = o que você vai implementar
+│   │   │
+│   │   ├── TASK (PROJ-105) ........ item em tasks.md
+│   │   │   ├── sub-task .......... checklist aninhado
+│   │   │   └── sub-task
+│   │   └── TASK (PROJ-106)
+│   │
+│   └── HISTÓRIA (PROJ-102)  →  ...
+│
+└── ÉPICO = outra spec  →  .kiro/specs/PROJ-77-<epico>/
+```
+
+| Nível              | Escopo                                 | Onde é configurado |
+| ------------------ | -------------------------------------- | ------------------ |
+| **Repositório**    | Global — vários épicos                 | `AGENTS.md`, `.agents/skills/`, `.kiro/steering/`, `ai/prompts/`, `.github/instructions/` |
+| **Épico**          | Contexto geral da demanda              | uma spec inteira em `.kiro/specs/<PROJ-XX-epico>/` (foco no `design.md`) |
+| **História**       | O que você vai implementar             | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` |
+| **Task / Sub-task**| Os passos daquela história             | itens e itens aninhados em `tasks.md` |
+
+**Configurando por tipo de demanda:**
+
+- **História** (voltada ao usuário) → vira uma seção de requisito em
+  `requirements.md`, com critérios em EARS, e um grupo de tarefas em `tasks.md`.
+- **Task técnica direta do épico** (sem história) → não entra em
+  `requirements.md`; vai direto como tarefa em `tasks.md`.
+- **Sub-task** → checklist aninhado sob a task correspondente.
+
+**Rastreador × spec:** o rastreador (Jira) é a verdade do **fluxo** — status,
+responsável, sprint. A spec no repositório é a verdade do **conteúdo** —
+requisitos, design e passos. Ligue os dois pelo **ID** (`PROJ-101`) e **não copie
+status para dentro dos `.md`**, ou você acaba com duas verdades divergindo.
 
 ---
 
@@ -143,7 +199,7 @@ critérios de aceite testáveis e sem ambiguidade. Os padrões:
 | Indesejado    | `SE <condição indesejada>, ENTÃO o sistema DEVE <resposta>.`|
 | Opcional      | `ONDE <feature presente>, o sistema DEVE <resposta>.`      |
 
-Veja o exemplo em
-[`.kiro/specs/gestao-de-pedidos/requirements.md`](.kiro/specs/gestao-de-pedidos/requirements.md).
+Veja o molde em
+[`.kiro/specs/exemplo-epico/requirements.md`](.kiro/specs/exemplo-epico/requirements.md).
 
 ---

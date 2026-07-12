@@ -3,58 +3,49 @@
 > **Fonte única de verdade para agentes de IA que trabalham neste repositório.**
 > Este arquivo é lido nativamente pela maioria das ferramentas de código
 > orientadas a specs/agentes. Tudo que é específico de uma ferramenta vive em
-> outro lugar e **referencia** este arquivo — nunca duplique regras. Se algo
-> vale para o projeto inteiro, o lugar é aqui.
+> outro lugar e **referencia** este arquivo — nunca duplique regras.
+>
+> Este é um **template**. Cada seção abaixo descreve *o que* você deve preencher.
+> Substitua os blocos `> Descreva aqui...` e os placeholders `<...>` pela
+> realidade do seu projeto e apague as instruções que não precisar.
 
 ---
 
 ## Projeto
 
-<!-- Substitua esta seção pela descrição real do seu projeto. -->
+> Descreva aqui o essencial para alguém (humano ou agente) entender o projeto em
+> um minuto: o que o produto faz, qual a linguagem/stack, como se builda e roda.
+> Seja concreto — este é o contexto que todo agente lê primeiro.
 
-**Nome:** `<nome-do-projeto>`
-**O que faz:** `<descrição em um parágrafo do produto/serviço>`
-**Linguagem:** Java 21 (LTS)
-**Framework:** Spring Boot 4+ (Spring Framework 7, Jakarta EE, Jackson 3)
-**Build:** `<Maven ou Gradle>`
-**Banco:** `<ex.: PostgreSQL via Spring Data JPA>`
+- **Nome:** `<nome-do-projeto>`
+- **O que faz:** `<uma ou duas frases>`
+- **Stack:** `<linguagem, framework, banco, etc.>`
+- **Como rodar:** `<comandos principais>`
 
-### Arquitetura — DDD em camadas por contexto delimitado
+---
 
-O código é organizado **por contexto delimitado (bounded context) primeiro, e
-por camada depois**. Cada contexto é autocontido:
+## Arquitetura
+
+> Descreva aqui como o código é organizado e por quê: as camadas ou módulos, a
+> regra de dependência entre eles, e onde cada tipo de coisa mora. O objetivo é
+> que um agente saiba onde criar um arquivo novo sem adivinhar. Um diagrama
+> simples de pastas costuma bastar.
 
 ```
-com.<org>.<contexto>/
-├── domain/                 # o coração — sem dependência de infraestrutura
-│   ├── model/              # agregados, entidades, objetos de valor, eventos de domínio
-│   ├── repository/         # interfaces de repositório (contratos)
-│   └── service/            # serviços de domínio (regra que cruza agregados)
-├── application/            # casos de uso — orquestra o domínio
-│   ├── usecase/            # um caso de uso por classe (@Service, @Transactional)
-│   ├── command/            # comandos/consultas de entrada (records)
-│   └── port/               # portas de saída (ex.: notificação, gateway externo)
-├── infrastructure/         # detalhes: adaptadores, implementações, listeners
-└── interfaces/rest/        # controllers REST + DTOs de request/response + mappers
+<esboço da estrutura de pastas/módulos do projeto>
 ```
-
-**Regra de dependência (Dependency Inversion — o "D" de SOLID):**
-`interfaces → application → domain`. O `domain` **não** conhece Spring Web,
-JPA de infraestrutura, nem nenhuma camada externa. A `infrastructure`
-implementa as interfaces declaradas em `domain` e `application`.
 
 ---
 
 ## Specs — como features são definidas e construídas
 
-Toda feature não-trivial tem uma **spec** em:
+Toda feature não-trivial tem uma **spec** em `.kiro/specs/<nome-da-feature>/`,
+com três arquivos:
 
-```
-.kiro/specs/<nome-da-feature>/
-├── requirements.md   # O QUÊ e POR QUÊ — histórias de usuário + critérios (notação EARS)
-├── design.md         # COMO — arquitetura, modelagem do domínio, decisões
-└── tasks.md          # PASSOS — plano de implementação ordenado e verificável
-```
+- `requirements.md` — **o quê e por quê** (histórias de usuário + critérios de
+  aceite testáveis).
+- `design.md` — **como** (decisões técnicas, estrutura, trade-offs).
+- `tasks.md` — **passos** (plano ordenado e verificável).
 
 **Regras para todo agente, em qualquer ferramenta:**
 
@@ -66,7 +57,34 @@ Toda feature não-trivial tem uma **spec** em:
 4. **A spec é o contrato.** Se a realidade divergir da spec, atualize a spec na
    mesma mudança — não deixe código e spec se distanciarem.
 
-> Exemplo completo em [.kiro/specs/gestao-de-pedidos/](.kiro/specs/gestao-de-pedidos/).
+### Níveis de demanda — do épico à sub-task
+
+A estrutura acompanha a hierarquia de um rastreador de issues (ex.: Jira:
+**Épico → História / Task → Sub-task**). Cada nível é "configurado" em um lugar,
+para que nada se duplique:
+
+| Nível              | Escopo                              | Onde vive | O que definir aqui |
+| ------------------ | ----------------------------------- | --------- | ------------------ |
+| **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.agents/skills/`, `.kiro/steering/`, `ai/prompts/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
+| **Épico**          | Contexto geral da demanda           | uma spec: `.kiro/specs/<PROJ-XX-epico>/` | Objetivo do épico + desenho técnico compartilhado (`design.md`) e visão geral (`requirements.md`) |
+| **História**       | O que você vai implementar          | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` | Critérios de aceite (EARS) do comportamento esperado |
+| **Task / Sub-task**| Passos concretos                    | itens (e itens aninhados) em `tasks.md` | Passos técnicos verificáveis |
+
+**Por tipo de demanda:**
+
+- **História** (voltada ao usuário) → seção de requisito em `requirements.md`
+  (critérios em EARS) + grupo de tarefas em `tasks.md`, com o mesmo ID.
+- **Task técnica direta do épico** (sem história) → **não** entra em
+  `requirements.md`; vai direto como tarefa em `tasks.md`.
+- **Sub-task** → checklist aninhado sob a task correspondente em `tasks.md`.
+
+**Rastreador × spec (uma fonte de verdade cada):** o rastreador guarda o
+**fluxo** (status, responsável, sprint); a spec guarda o **conteúdo**
+(requisitos, design, passos). Cite o ID (ex.: `PROJ-101`) na spec para
+rastreabilidade e **nunca copie status/responsável para dentro dos `.md`**.
+
+> Cada arquivo da spec de exemplo em [.kiro/specs/exemplo-epico/](.kiro/specs/exemplo-epico/)
+> descreve o que deve conter e já mostra essa hierarquia. Use-os como molde.
 
 ---
 
@@ -74,7 +92,7 @@ Toda feature não-trivial tem uma **spec** em:
 
 Este projeto foi desenhado para que o trabalho possa passar entre diferentes
 ferramentas de IA (ou entre sessões da mesma ferramenta) sem perder contexto —
-por exemplo quando o orçamento de tokens de uma acaba no meio da tarefa.
+por exemplo quando o orçamento de tokens/uso de uma acaba no meio da tarefa.
 
 O estado compartilhado da sessão vive em **[ai/HANDOFF.md](ai/HANDOFF.md)**.
 
@@ -94,70 +112,47 @@ O estado compartilhado da sessão vive em **[ai/HANDOFF.md](ai/HANDOFF.md)**.
 
 ## Skills — capacidades reutilizáveis e portáveis
 
-Procedimentos repetíveis (como criar um caso de uso, como adicionar um endpoint)
-vivem como **skills** em:
-
-```
-.agents/skills/<nome-da-skill>/SKILL.md
-```
+Procedimentos repetíveis do projeto (um passo a passo que se repete) vivem como
+**skills** em `.agents/skills/<nome-da-skill>/SKILL.md`.
 
 Segue a convenção aberta Agent Skills: uma pasta por skill, cada uma com um
-`SKILL.md`. Qualquer agente pode carregar a skill relevante sob demanda. Veja
-[.agents/skills/novo-caso-de-uso/SKILL.md](.agents/skills/novo-caso-de-uso/SKILL.md).
+`SKILL.md`. Qualquer agente pode carregar a skill relevante sob demanda. Veja o
+molde em [.agents/skills/exemplo-skill/SKILL.md](.agents/skills/exemplo-skill/SKILL.md).
 
 ---
 
 ## Prompts reutilizáveis
 
-Prompts recorrentes e específicos do projeto (checklists de revisão, receitas de
-refatoração) vivem em [ai/prompts/](ai/prompts/) para reúso literal entre ferramentas.
+Prompts recorrentes e específicos do projeto (checklists, receitas) vivem em
+[ai/prompts/](ai/prompts/) para reúso literal entre ferramentas.
 
 ---
 
 ## Convenções de código
 
-> Princípio-guia: **código otimizado é o que resolve com menos linhas, mas
-> sempre priorizando performance e complexidade (Big O)** — nunca sacrifique
-> desempenho por brevidade, e nunca infle o código por hábito.
+> Descreva aqui as regras que valem para o código deste projeto: estilo,
+> nomenclatura, política de testes, limites (tamanho de arquivo, complexidade),
+> tratamento de erros e o que **nunca** deve ser feito. Quanto mais objetivo,
+> mais fácil para um agente seguir e para uma revisão cobrar.
 
-- **Sem comentários no código.** O código deve se explicar por nomes claros e
-  funções pequenas. Se sentiu vontade de comentar, extraia um método com nome
-  descritivo. (Documentação de negócio vai nas specs, não no código.)
-- **Classes com no máximo 200 linhas.** Passou disso, há mais de uma
-  responsabilidade — separe (Single Responsibility).
-- **Uma responsabilidade por classe/arquivo.** Um caso de uso por classe.
-- **SOLID e Clean Code** são inegociáveis. Prefira composição, injeção por
-  construtor (`final` nos campos), e interfaces pequenas (Interface Segregation).
-- **Use o máximo que o Spring oferece — não reinvente a roda.** Spring Data
-  para persistência, `@Transactional`, `ApplicationEventPublisher` para eventos
-  de domínio, Bean Validation (`jakarta.validation`), `@ControllerAdvice` para
-  erros, `RestClient`/`HttpInterface` para HTTP de saída.
-- **Prefira `application.yml` a classes de configuração.** Só crie uma
-  `@Configuration` quando não houver propriedade equivalente no YAML.
-- **DDD tático:** agregados ricos (comportamento no modelo, não em "services
-  anêmicos"); objetos de valor imutáveis como `record`/`@Embeddable`; invariantes
-  protegidas dentro do agregado; acesso ao agregado só pela raiz.
-- **DTOs e comandos como `record`.** Nunca exponha entidades de domínio na borda
-  REST — mapeie para DTOs.
-- **Imutabilidade por padrão:** `final`, coleções imutáveis, sem setters no
-  domínio (mude estado por métodos de negócio).
-- **Performance:** evite N+1 (use `@EntityGraph`/fetch join), pagine consultas
-  de lista, prefira estruturas com a complexidade correta para o acesso.
-- **Testes:** toda regra de negócio tem teste. Domínio com testes unitários
-  puros (sem Spring); casos de uso e adaptadores com `@SpringBootTest`/slices
-  (`@DataJpaTest`, `@WebMvcTest`).
-- **Commits:** Conventional Commits.
+- **Estilo/formatação:** `<linter, formatter>`
+- **Nomenclatura:** `<convenções de nomes>`
+- **Testes:** `<o que precisa de teste e em que nível>`
+- **Limites:** `<ex.: tamanho máximo de arquivo, uma responsabilidade por unidade>`
+- **Commits:** `<ex.: Conventional Commits>`
+- **Nunca:** `<coisas proibidas neste repositório>`
 
 ### Comandos
 
-<!-- Ajuste para Maven ou Gradle conforme seu build. -->
+> Liste os comandos que um agente vai usar com frequência.
 
-| Tarefa   | Maven                     | Gradle              |
-| -------- | ------------------------- | ------------------- |
-| Compilar | `./mvnw compile`          | `./gradlew build`   |
-| Testar   | `./mvnw test`             | `./gradlew test`    |
-| Rodar    | `./mvnw spring-boot:run`  | `./gradlew bootRun` |
-| Empacotar| `./mvnw package`          | `./gradlew bootJar` |
+| Tarefa   | Comando          |
+| -------- | ---------------- |
+| Instalar | `<comando>`      |
+| Rodar    | `<comando>`      |
+| Testar   | `<comando>`      |
+| Lint     | `<comando>`      |
+| Build    | `<comando>`      |
 
 ---
 

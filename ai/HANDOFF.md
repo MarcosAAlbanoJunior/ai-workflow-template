@@ -1,43 +1,46 @@
 # HANDOFF — estado da sessão
 
+> ⚠️ **Arquivo local e pessoal — não versione em repositório de time.**
+> No template ele vai commitado só como exemplo. No seu projeto real, o handoff é
+> seu e efêmero: mantenha-o fora do histórico compartilhado adicionando
+> `ai/HANDOFF.md` ao exclude **local** do Git (`.git/info/exclude`), sem tocar em
+> nenhum `.gitignore` versionado. Assim cada pessoa tem o seu e ninguém commita
+> estado pessoal por engano.
+
 > Bastão de revezamento entre ferramentas/sessões de IA. Leia isto ao **iniciar**
 > uma sessão; atualize ao **encerrar** um bloco de trabalho relevante (ou antes
 > de atingir um limite de tokens). Mantenha curto e atual — é estado, não histórico.
 >
-> Preencha os campos abaixo. O conteúdo atual é um **exemplo didático**.
+> Este arquivo é um **molde**. As três seções abaixo (**Feito**, **Decisões**,
+> **Próximos passos**) são fixas — sempre preencha as três. Substitua o conteúdo
+> de exemplo pelo estado real do seu trabalho.
 
 ---
 
-**Feature ativa:** `gestao-de-pedidos`
-**Spec:** [.kiro/specs/gestao-de-pedidos/](../.kiro/specs/gestao-de-pedidos/)
-**Última atualização:** 2026-07-12 — sessão de exemplo
+**Feature ativa:** `<nome da feature / link para a spec>`
+**Última atualização:** `<data — quem/qual sessão>`
 
 ---
 
 ## Feito
 
-- Modelagem do agregado `Pedido` com o objeto de valor `Dinheiro` concluída
-  (`domain/model`), com testes unitários puros passando.
-- Repositório `PedidoRepository` (interface Spring Data) criado em
-  `domain/repository`.
-- Tasks 1 a 3 marcadas como concluídas em
-  [tasks.md](../.kiro/specs/gestao-de-pedidos/tasks.md).
+> O que foi concluído nesta sessão. Fatos, não planos. Aponte arquivos/tarefas
+> quando ajudar o próximo a se localizar.
+
+- `<o que ficou pronto>`
 
 ## Decisões
 
-- **`Dinheiro` como `@Embeddable` imutável (`record`)** em vez de `BigDecimal`
-  solto. *Por quê:* protege a invariante de moeda única por pedido e evita
-  espalhar arredondamento pela base.
-- **Eventos de domínio via `ApplicationEventPublisher` do Spring**, não uma
-  fila própria. *Por quê:* "usar o máximo do Spring, não reinventar a roda";
-  a publicação transacional já vem pronta com `@TransactionalEventListener`.
-- **Sem classe de configuração para o datasource** — tudo em `application.yml`.
-  *Por quê:* convenção do projeto (preferir YAML a `@Configuration`).
+> Escolhas feitas e **o porquê** de cada uma. É isto que impede o próximo agente
+> de rediscutir algo já resolvido. Inclua alternativas descartadas quando
+> relevante.
+
+- `<decisão>` — **Por quê:** `<razão>`
 
 ## Próximos passos
 
-1. Implementar o caso de uso `ConfirmarPedido`
-   (`application/usecase/ConfirmarPedidoUseCase`) — task 4 em `tasks.md`.
-2. Expor `POST /pedidos/{id}/confirmacao` no controller REST — task 5.
-3. Adicionar teste de slice `@WebMvcTest` para o controller — task 6.
-4. Verificar consulta de listagem paginada (evitar N+1 com `@EntityGraph`).
+> As próximas ações concretas, na ordem, prontas para alguém pegar e continuar.
+> Quanto mais acionável, melhor o handoff.
+
+1. `<próxima ação>`
+2. `<próxima ação>`
