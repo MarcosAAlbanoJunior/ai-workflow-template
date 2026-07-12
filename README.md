@@ -34,14 +34,13 @@ três com quatro princípios:
 .
 ├── README.md                          # este arquivo
 ├── AGENTS.md                          # fonte única de verdade (lida nativamente pelos agentes)
-├── .agents/
-│   └── skills/
-│       └── exemplo-skill/
-│           └── SKILL.md               # skill portável (convenção aberta Agent Skills)
-├── ai/
-│   ├── HANDOFF.md                     # estado da sessão para troca de ferramenta/sessão
-│   └── prompts/
-│       └── exemplo-prompt.md          # prompt reutilizável (molde)
+├── .ai/                               # material neutro e portável (independe de ferramenta)
+│   ├── skills/
+│   │   └── exemplo-skill/
+│   │       └── SKILL.md               # skill portável (convenção aberta Agent Skills)
+│   ├── prompts/
+│   │   └── exemplo-prompt.md          # prompt reutilizável (molde)
+│   └── HANDOFF.md                     # estado da sessão para troca de ferramenta/sessão
 ├── .kiro/
 │   ├── steering/
 │   │   └── stack.md                   # orientação específica de ferramenta (opcional)
@@ -65,10 +64,10 @@ três com quatro princípios:
 | Arquivo / pasta                     | Papel |
 | ----------------------------------- | ----- |
 | `AGENTS.md`                         | **A fonte de verdade.** Stack, arquitetura, convenções, e as regras de spec e handoff. Comece por aqui. |
-| `.kiro/specs/<feature>/`            | Uma spec por feature: `requirements.md` (o quê/por quê, em EARS), `design.md` (como) e `tasks.md` (passos). |
-| `.agents/skills/<skill>/SKILL.md`   | Procedimentos reutilizáveis que qualquer agente pode carregar sob demanda. |
-| `ai/HANDOFF.md`                      | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
-| `ai/prompts/`                        | Prompts recorrentes do projeto, para reúso literal. |
+| `.kiro/specs/<epico>/`              | Uma spec por épico: `requirements.md` (o quê/por quê, em EARS), `design.md` (como) e `tasks.md` (passos). |
+| `.ai/skills/<skill>/SKILL.md`       | Procedimentos reutilizáveis que qualquer agente pode carregar sob demanda. |
+| `.ai/HANDOFF.md`                     | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
+| `.ai/prompts/`                       | Prompts recorrentes do projeto, para reúso literal. |
 | `.kiro/steering/`                    | Orientações que só uma ferramenta específica lê. Deve referenciar o `AGENTS.md`, nunca duplicá-lo. |
 | `.github/instructions/`             | Regras com escopo de arquivo (glob) para ferramentas que suportam esse formato. |
 
@@ -82,7 +81,7 @@ três com quatro princípios:
    seu projeto: nome, stack, comandos, convenções.
 3. **Use a spec de exemplo como molde** em `.kiro/specs/exemplo-epico/` para
    criar a spec do seu primeiro épico de verdade.
-4. **Escreva suas skills** em `.agents/skills/` conforme os procedimentos do time
+4. **Escreva suas skills** em `.ai/skills/` conforme os procedimentos do time
    forem se repetindo.
 5. **Aponte seu agente para o repositório.** A maioria lê o `AGENTS.md`
    automaticamente; siga a documentação da sua ferramenta.
@@ -98,7 +97,7 @@ tenha uma fonte de verdade.
 
 ```
 REPOSITÓRIO  ── global · vale para TODOS os épicos
-│   AGENTS.md · .agents/skills · .kiro/steering · ai/prompts · .github/instructions
+│   AGENTS.md · .ai/skills · .ai/prompts · .kiro/steering · .github/instructions
 │   (arquitetura, convenções e skills do projeto inteiro)
 │
 ├── ÉPICO = uma spec  →  .kiro/specs/PROJ-42-<epico>/
@@ -120,7 +119,7 @@ REPOSITÓRIO  ── global · vale para TODOS os épicos
 
 | Nível              | Escopo                                 | Onde é configurado |
 | ------------------ | -------------------------------------- | ------------------ |
-| **Repositório**    | Global — vários épicos                 | `AGENTS.md`, `.agents/skills/`, `.kiro/steering/`, `ai/prompts/`, `.github/instructions/` |
+| **Repositório**    | Global — vários épicos                 | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.github/instructions/` |
 | **Épico**          | Contexto geral da demanda              | uma spec inteira em `.kiro/specs/<PROJ-XX-epico>/` (foco no `design.md`) |
 | **História**       | O que você vai implementar             | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` |
 | **Task / Sub-task**| Os passos daquela história             | itens e itens aninhados em `tasks.md` |
@@ -147,7 +146,7 @@ todo — cada uma tem forças diferentes, e o orçamento de tokens/uso de uma po
 acabar no meio de uma tarefa. O handoff garante que trocar de ferramenta (ou
 apenas retomar amanhã) não custe o contexto.
 
-O estado vive em [`ai/HANDOFF.md`](ai/HANDOFF.md), com três seções:
+O estado vive em [`.ai/HANDOFF.md`](.ai/HANDOFF.md), com três seções:
 
 - **Feito** — o que foi concluído.
 - **Decisões** — escolhas feitas e *por quê* (para ninguém rediscutir).
@@ -159,7 +158,7 @@ O estado vive em [`ai/HANDOFF.md`](ai/HANDOFF.md), com três seções:
 ┌─────────────────────────────────────────────────────────────┐
 │  Ferramenta / Sessão A                                       │
 │                                                              │
-│  1. Lê ai/HANDOFF.md ........... (de onde paramos?)          │
+│  1. Lê .ai/HANDOFF.md .......... (de onde paramos?)          │
 │  2. Lê a spec da feature ....... (o quê / como)             │
 │  3. Trabalha, marcando tasks.md conforme conclui            │
 │  4. Antes de encerrar (ou no limite de tokens):             │
@@ -170,7 +169,7 @@ O estado vive em [`ai/HANDOFF.md`](ai/HANDOFF.md), com três seções:
 ┌─────────────────────────────────────────────────────────────┐
 │  Ferramenta / Sessão B  (outra ferramenta, ou o dia seguinte)│
 │                                                              │
-│  1. Lê ai/HANDOFF.md ........... retoma sem perder contexto │
+│  1. Lê .ai/HANDOFF.md .......... retoma sem perder contexto │
 │  2. Continua de onde A parou                                │
 │  ...                                                         │
 └─────────────────────────────────────────────────────────────┘
@@ -179,7 +178,7 @@ O estado vive em [`ai/HANDOFF.md`](ai/HANDOFF.md), com três seções:
 Como tudo — spec, tasks e handoff — está versionado no Git, o próximo agente
 retoma com o mesmo entendimento, independentemente de qual ferramenta seja.
 
-> **Dica para repositórios de empresa:** no template, `ai/HANDOFF.md` é commitado
+> **Dica para repositórios de empresa:** no template, `.ai/HANDOFF.md` é commitado
 > como exemplo didático. Em um projeto real, o handoff costuma ser pessoal e de
 > curta duração — considere mantê-lo fora do versionamento compartilhado (por
 > exemplo em `.git/info/exclude` local) para não poluir o histórico do time.

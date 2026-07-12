@@ -65,7 +65,7 @@ para que nada se duplique:
 
 | Nível              | Escopo                              | Onde vive | O que definir aqui |
 | ------------------ | ----------------------------------- | --------- | ------------------ |
-| **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.agents/skills/`, `.kiro/steering/`, `ai/prompts/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
+| **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
 | **Épico**          | Contexto geral da demanda           | uma spec: `.kiro/specs/<PROJ-XX-epico>/` | Objetivo do épico + desenho técnico compartilhado (`design.md`) e visão geral (`requirements.md`) |
 | **História**       | O que você vai implementar          | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` | Critérios de aceite (EARS) do comportamento esperado |
 | **Task / Sub-task**| Passos concretos                    | itens (e itens aninhados) em `tasks.md` | Passos técnicos verificáveis |
@@ -94,14 +94,14 @@ Este projeto foi desenhado para que o trabalho possa passar entre diferentes
 ferramentas de IA (ou entre sessões da mesma ferramenta) sem perder contexto —
 por exemplo quando o orçamento de tokens/uso de uma acaba no meio da tarefa.
 
-O estado compartilhado da sessão vive em **[ai/HANDOFF.md](ai/HANDOFF.md)**.
+O estado compartilhado da sessão vive em **[.ai/HANDOFF.md](.ai/HANDOFF.md)**.
 
 **Regras para todo agente:**
 
-1. **No início da sessão,** leia `ai/HANDOFF.md` para saber o estado atual: o
+1. **No início da sessão,** leia `.ai/HANDOFF.md` para saber o estado atual: o
    que acabou de ser feito, quais decisões foram tomadas e o que vem a seguir.
 2. **Ao concluir um bloco de trabalho relevante** (ou antes de atingir um
-   limite), atualize `ai/HANDOFF.md` com três coisas:
+   limite), atualize `.ai/HANDOFF.md` com três coisas:
    - **Feito** — o que você concluiu nesta sessão.
    - **Decisões** — escolhas feitas e *por quê* (para o próximo agente não
      rediscutir).
@@ -113,18 +113,18 @@ O estado compartilhado da sessão vive em **[ai/HANDOFF.md](ai/HANDOFF.md)**.
 ## Skills — capacidades reutilizáveis e portáveis
 
 Procedimentos repetíveis do projeto (um passo a passo que se repete) vivem como
-**skills** em `.agents/skills/<nome-da-skill>/SKILL.md`.
+**skills** em `.ai/skills/<nome-da-skill>/SKILL.md`.
 
 Segue a convenção aberta Agent Skills: uma pasta por skill, cada uma com um
 `SKILL.md`. Qualquer agente pode carregar a skill relevante sob demanda. Veja o
-molde em [.agents/skills/exemplo-skill/SKILL.md](.agents/skills/exemplo-skill/SKILL.md).
+molde em [.ai/skills/exemplo-skill/SKILL.md](.ai/skills/exemplo-skill/SKILL.md).
 
 ---
 
 ## Prompts reutilizáveis
 
 Prompts recorrentes e específicos do projeto (checklists, receitas) vivem em
-[ai/prompts/](ai/prompts/) para reúso literal entre ferramentas.
+[.ai/prompts/](.ai/prompts/) para reúso literal entre ferramentas.
 
 ---
 

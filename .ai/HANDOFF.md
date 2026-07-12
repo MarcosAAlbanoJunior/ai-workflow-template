@@ -1,9 +1,9 @@
-# HANDOFF — estado da sessão
+                                                                    # HANDOFF — estado da sessão
 
 > ⚠️ **Arquivo local e pessoal — não versione em repositório de time.**
 > No template ele vai commitado só como exemplo. No seu projeto real, o handoff é
 > seu e efêmero: mantenha-o fora do histórico compartilhado adicionando
-> `ai/HANDOFF.md` ao exclude **local** do Git (`.git/info/exclude`), sem tocar em
+> `.ai/HANDOFF.md` ao exclude **local** do Git (`.git/info/exclude`), sem tocar em
 > nenhum `.gitignore` versionado. Assim cada pessoa tem o seu e ninguém commita
 > estado pessoal por engano.
 

@@ -41,4 +41,4 @@
 ## Fechamento
 
 - [ ] `<rodar a suíte de testes / verificação final do épico>`
-- [ ] Atualizar [ai/HANDOFF.md](../../../ai/HANDOFF.md) com o estado da sessão.
+- [ ] Atualizar [.ai/HANDOFF.md](../../../.ai/HANDOFF.md) com o estado da sessão.
