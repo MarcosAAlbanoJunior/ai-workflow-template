@@ -26,8 +26,9 @@
 ## História 1 — `<PROJ-101 · título curto>`
 
 > [nível: HISTÓRIA] É isto que um agente pega para implementar: uma história +
-> seus critérios de aceite. Escreva os critérios em notação **EARS** (veja o
-> README) para que virem teste sem ambiguidade.
+> seus critérios de aceite. Escreva os critérios em notação **EARS** (tabela de
+> padrões no [`AGENTS.md`](../../../AGENTS.md)) para que virem teste sem
+> ambiguidade.
 
 **História:** Como `<papel>`, quero `<objetivo>`, para `<benefício>`.
 

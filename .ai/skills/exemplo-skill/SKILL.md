@@ -14,7 +14,13 @@ description: <Uma frase que descreve o que esta skill faz e QUANDO usá-la. É p
 >
 > Convenção: uma pasta por skill, sempre com um `SKILL.md` dentro
 > (`.ai/skills/<nome>/SKILL.md`). O bloco `---` no topo (frontmatter) com
-> `name` e `description` é obrigatório — é o que torna a skill descobrível.
+> `name` e `description` é obrigatório — ferramentas que implementam a
+> convenção Agent Skills escolhem a skill por essa descrição.
+>
+> **Atenção:** ferramentas que não implementam a convenção (ex.: Copilot e
+> Kiro) **não descobrem skills sozinhas**. Elas chegam até aqui porque o
+> `AGENTS.md` as instrui a consultar `.ai/skills/` antes de tarefas repetíveis
+> — por isso a `description` precisa deixar claro **quando** usar a skill.
 
 ## Quando usar
 

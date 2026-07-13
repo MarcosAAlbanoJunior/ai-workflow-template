@@ -1,4 +1,4 @@
-                                                                    # HANDOFF — estado da sessão
+# HANDOFF — estado da sessão
 
 > ⚠️ **Arquivo local e pessoal — não versione em repositório de time.**
 > No template ele vai commitado só como exemplo. No seu projeto real, o handoff é
@@ -17,7 +17,7 @@
 
 ---
 
-**Feature ativa:** `<nome da feature / link para a spec>`
+**Épico ativo:** `<PROJ-XX · nome do épico / link para a spec>`
 **Última atualização:** `<data — quem/qual sessão>`
 
 ---

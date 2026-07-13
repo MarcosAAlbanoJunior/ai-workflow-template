@@ -50,6 +50,7 @@ três com quatro princípios:
 │           ├── design.md
 │           └── tasks.md
 └── .github/
+    ├── copilot-instructions.md        # ponteiro do Copilot para o AGENTS.md
     └── instructions/
         └── exemplo.instructions.md    # regra com glob específica de ferramenta
 ```
@@ -69,6 +70,7 @@ três com quatro princípios:
 | `.ai/HANDOFF.md`                     | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
 | `.ai/prompts/`                       | Prompts recorrentes do projeto, para reúso literal. |
 | `.kiro/steering/`                    | Orientações que só uma ferramenta específica lê. Deve referenciar o `AGENTS.md`, nunca duplicá-lo. |
+| `.github/copilot-instructions.md`   | Ponteiro do Copilot para o `AGENTS.md` — algumas superfícies do Copilot (ex.: code review no github.com) leem apenas este arquivo. |
 | `.github/instructions/`             | Regras com escopo de arquivo (glob) para ferramentas que suportam esse formato. |
 
 ---
@@ -117,25 +119,11 @@ REPOSITÓRIO  ── global · vale para TODOS os épicos
 └── ÉPICO = outra spec  →  .kiro/specs/PROJ-77-<epico>/
 ```
 
-| Nível              | Escopo                                 | Onde é configurado |
-| ------------------ | -------------------------------------- | ------------------ |
-| **Repositório**    | Global — vários épicos                 | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.github/instructions/` |
-| **Épico**          | Contexto geral da demanda              | uma spec inteira em `.kiro/specs/<PROJ-XX-epico>/` (foco no `design.md`) |
-| **História**       | O que você vai implementar             | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` |
-| **Task / Sub-task**| Os passos daquela história             | itens e itens aninhados em `tasks.md` |
-
-**Configurando por tipo de demanda:**
-
-- **História** (voltada ao usuário) → vira uma seção de requisito em
-  `requirements.md`, com critérios em EARS, e um grupo de tarefas em `tasks.md`.
-- **Task técnica direta do épico** (sem história) → não entra em
-  `requirements.md`; vai direto como tarefa em `tasks.md`.
-- **Sub-task** → checklist aninhado sob a task correspondente.
-
-**Rastreador × spec:** o rastreador (Jira) é a verdade do **fluxo** — status,
-responsável, sprint. A spec no repositório é a verdade do **conteúdo** —
-requisitos, design e passos. Ligue os dois pelo **ID** (`PROJ-101`) e **não copie
-status para dentro dos `.md`**, ou você acaba com duas verdades divergindo.
+O detalhamento normativo de cada nível — a tabela de onde cada coisa é
+configurada, o que fazer com uma task técnica sem história e a regra de nunca
+copiar status do rastreador para os `.md` — vive na seção **"Níveis de
+demanda"** do [`AGENTS.md`](AGENTS.md), que é o que os agentes leem. Aqui fica
+só o mapa visual; mantenha a regra em um lugar só.
 
 ---
 
@@ -159,7 +147,7 @@ O estado vive em [`.ai/HANDOFF.md`](.ai/HANDOFF.md), com três seções:
 │  Ferramenta / Sessão A                                       │
 │                                                              │
 │  1. Lê .ai/HANDOFF.md .......... (de onde paramos?)          │
-│  2. Lê a spec da feature ....... (o quê / como)             │
+│  2. Lê a spec do épico ......... (o quê / como)             │
 │  3. Trabalha, marcando tasks.md conforme conclui            │
 │  4. Antes de encerrar (ou no limite de tokens):             │
 │     escreve Feito / Decisões / Próximos passos no HANDOFF   │
@@ -179,26 +167,23 @@ Como tudo — spec, tasks e handoff — está versionado no Git, o próximo agen
 retoma com o mesmo entendimento, independentemente de qual ferramenta seja.
 
 > **Dica para repositórios de empresa:** no template, `.ai/HANDOFF.md` é commitado
-> como exemplo didático. Em um projeto real, o handoff costuma ser pessoal e de
-> curta duração — considere mantê-lo fora do versionamento compartilhado (por
-> exemplo em `.git/info/exclude` local) para não poluir o histórico do time.
+> como exemplo didático. Em um projeto real, escolha conforme o alcance do handoff:
+>
+> - **Handoff pessoal, na mesma máquina** (ex.: alternar entre Copilot e Kiro ao
+>   longo do dia) — mantenha-o fora do histórico compartilhado adicionando
+>   `.ai/HANDOFF.md` ao exclude local (`.git/info/exclude`); o arquivo continua no
+>   disco e o ciclo acima funciona sem o passo de commit.
+> - **Handoff que cruza máquinas ou pessoas** — aí o arquivo precisa viajar, e é o
+>   `git commit + push` do diagrama que carrega o bastão.
 
 ---
 
 ## Notação EARS (nas specs de requisitos)
 
 Os requisitos usam **EARS** (Easy Approach to Requirements Syntax), que torna
-critérios de aceite testáveis e sem ambiguidade. Os padrões:
-
-| Padrão        | Forma                                                       |
-| ------------- | ---------------------------------------------------------- |
-| Ubíquo        | `O sistema DEVE <resposta>.`                               |
-| Dirigido a evento | `QUANDO <gatilho>, o sistema DEVE <resposta>.`         |
-| Dirigido a estado | `ENQUANTO <estado>, o sistema DEVE <resposta>.`        |
-| Indesejado    | `SE <condição indesejada>, ENTÃO o sistema DEVE <resposta>.`|
-| Opcional      | `ONDE <feature presente>, o sistema DEVE <resposta>.`      |
-
-Veja o molde em
+critérios de aceite testáveis e sem ambiguidade. A tabela de padrões vive na
+seção **"Notação EARS"** do [`AGENTS.md`](AGENTS.md) — a fonte que os agentes
+leem. Veja o molde preenchível em
 [`.kiro/specs/exemplo-epico/requirements.md`](.kiro/specs/exemplo-epico/requirements.md).
 
 ---

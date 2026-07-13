@@ -37,10 +37,10 @@
 
 ---
 
-## Specs — como features são definidas e construídas
+## Specs — como demandas são definidas e construídas
 
-Toda feature não-trivial tem uma **spec** em `.kiro/specs/<nome-da-feature>/`,
-com três arquivos:
+Toda demanda chega como um **épico**, e todo épico tem uma **spec** em
+`.kiro/specs/<PROJ-XX-epico>/`, com três arquivos:
 
 - `requirements.md` — **o quê e por quê** (histórias de usuário + critérios de
   aceite testáveis).
@@ -50,7 +50,7 @@ com três arquivos:
 **Regras para todo agente, em qualquer ferramenta:**
 
 1. **Leia a spec antes de escrever código.** Comece por `requirements.md`,
-   depois `design.md`, depois `tasks.md` da feature em questão.
+   depois `design.md`, depois `tasks.md` do épico em questão.
 2. **Implemente contra as tasks.** Siga `tasks.md` na ordem, salvo dependência.
 3. **Mantenha `tasks.md` atualizado.** Ao concluir uma tarefa, marque-a
    (`- [x]`). Ao descobrir trabalho novo, adicione como tarefa.
@@ -77,6 +77,19 @@ para que nada se duplique:
 - **Task técnica direta do épico** (sem história) → **não** entra em
   `requirements.md`; vai direto como tarefa em `tasks.md`.
 - **Sub-task** → checklist aninhado sob a task correspondente em `tasks.md`.
+
+### Notação EARS — critérios de aceite
+
+Os critérios de aceite das histórias usam **EARS** (Easy Approach to
+Requirements Syntax), que os torna testáveis e sem ambiguidade:
+
+| Padrão            | Forma                                                        |
+| ----------------- | ------------------------------------------------------------ |
+| Ubíquo            | `O sistema DEVE <resposta>.`                                 |
+| Dirigido a evento | `QUANDO <gatilho>, o sistema DEVE <resposta>.`               |
+| Dirigido a estado | `ENQUANTO <estado>, o sistema DEVE <resposta>.`              |
+| Indesejado        | `SE <condição indesejada>, ENTÃO o sistema DEVE <resposta>.` |
+| Opcional          | `ONDE <feature presente>, o sistema DEVE <resposta>.`        |
 
 **Rastreador × spec (uma fonte de verdade cada):** o rastreador guarda o
 **fluxo** (status, responsável, sprint); a spec guarda o **conteúdo**
@@ -116,8 +129,11 @@ Procedimentos repetíveis do projeto (um passo a passo que se repete) vivem como
 **skills** em `.ai/skills/<nome-da-skill>/SKILL.md`.
 
 Segue a convenção aberta Agent Skills: uma pasta por skill, cada uma com um
-`SKILL.md`. Qualquer agente pode carregar a skill relevante sob demanda. Veja o
-molde em [.ai/skills/exemplo-skill/SKILL.md](.ai/skills/exemplo-skill/SKILL.md).
+`SKILL.md`. **Antes de executar uma tarefa repetível, verifique se existe uma
+skill em `.ai/skills/` que a cubra e siga o passo a passo dela** — é este
+arquivo que torna as skills descobríveis para ferramentas que não implementam
+a convenção (ex.: Copilot e Kiro). Veja o molde em
+[.ai/skills/exemplo-skill/SKILL.md](.ai/skills/exemplo-skill/SKILL.md).
 
 ---
 
@@ -162,9 +178,10 @@ Se instruções conflitarem, resolva nesta ordem:
 
 1. Instrução explícita do usuário na sessão atual.
 2. Regra com glob em `.github/instructions/*.instructions.md` (para os arquivos
-   que ela casa).
+   que ela casa) — vence por ser **mais restrita**, não por poder contradizer.
 3. Este `AGENTS.md`.
-4. Steering/padrões em `.kiro/steering/`.
+4. Ponteiros e steering de ferramenta: `.kiro/steering/` e
+   `.github/copilot-instructions.md`.
 
 Arquivos específicos de ferramenta devem **restringir ou referenciar** este
 arquivo, nunca contradizê-lo.
