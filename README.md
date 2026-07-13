@@ -127,6 +127,51 @@ só o mapa visual; mantenha a regra em um lugar só.
 
 ---
 
+## Uma spec, várias ferramentas
+
+Uma dúvida natural: *"se eu usar Kiro e Copilot no mesmo projeto, vou ter que
+mapear o épico duas vezes?"* **Não.** O épico é escrito **uma vez só**, em
+`.kiro/specs/<PROJ-XX-epico>/` — e como spec é markdown puro, qualquer agente
+lê. O que muda entre ferramentas é apenas *como cada uma chega até ela*:
+
+| Ferramenta      | Como encontra a spec |
+| --------------- | -------------------- |
+| **Kiro**        | Nativamente — reconhece `.kiro/specs/` e oferece o fluxo de specs dele (executar tasks, marcar checkboxes) em cima *desses mesmos arquivos*. |
+| **Copilot**     | Via `AGENTS.md` (VS Code) ou [`.github/copilot-instructions.md`](.github/copilot-instructions.md), que mandam ler a spec do épico antes de codar. |
+| **Claude Code** | Lê o `AGENTS.md` nativamente — mesmo caminho, zero configuração extra. |
+
+**Por que a pasta canônica é a do Kiro?** Porque markdown qualquer agente lê,
+mas só o Kiro tem um fluxo nativo de specs que depende do caminho
+`.kiro/specs/`. Mantendo a cópia única lá, o Kiro ganha a integração nativa de
+graça e os demais chegam via ponteiro. Mover a spec para uma pasta "neutra"
+não melhoraria nada para Copilot/Claude — e quebraria o fluxo nativo do Kiro.
+O caminho é do Kiro; o conteúdo não pertence a ferramenta nenhuma.
+
+A única coisa que existe por-ferramenta são os **arquivos-ponteiro**, de custo
+quase zero porque referenciam em vez de copiar:
+
+```
+AGENTS.md                            ← as regras, escritas UMA vez
+├── .kiro/steering/                  ← ponteiro do Kiro: "leia o AGENTS.md"
+├── .github/copilot-instructions.md  ← ponteiro do Copilot: "leia o AGENTS.md"
+└── (Claude Code lê o AGENTS.md direto — não precisa de ponteiro)
+```
+
+Na prática, o ciclo de um épico novo fica assim:
+
+1. Chega o épico `PROJ-42` no rastreador → você cria
+   `.kiro/specs/PROJ-42-<epico>/` (uma vez).
+2. Abre no **Kiro** → ele enxerga a spec e trabalha nela nativamente.
+3. Acabou o limite de uso? Abre o **Copilot** → ele lê `AGENTS.md` +
+   `HANDOFF.md` e continua **nos mesmos arquivos**, marcando as mesmas tasks.
+4. Adotou **Claude Code** depois? Nada a configurar — ele lê o `AGENTS.md` e
+   entra no mesmo fluxo.
+
+Nada é mapeado duas vezes; o único dever de casa é o do handoff — quem encerra
+a sessão atualiza `tasks.md` e `.ai/HANDOFF.md` para o próximo retomar.
+
+---
+
 ## O fluxo de handoff entre ferramentas
 
 Este é o coração do template. Times raramente usam uma única ferramenta o tempo
