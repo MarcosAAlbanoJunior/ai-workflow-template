@@ -1,0 +1,19 @@
+---
+description: Ponteiro do Cursor para o contrato central do workspace
+alwaysApply: true
+---
+
+# Cursor: modo workspace
+
+> O Cursor já lê o [`AGENTS.md`](../../AGENTS.md) nativamente na raiz, sem
+> precisar deste arquivo — este `.mdc` é só um reforço leve, no formato que o
+> Cursor entende nativamente (`.cursor/rules/*.mdc`), caso você prefira ativar
+> regras com escopo por glob no futuro. **Nunca duplique** o conteúdo do
+> `AGENTS.md` aqui.
+
+**A fonte de verdade é o [`AGENTS.md`](../../AGENTS.md).** Leia-o antes de
+qualquer ação: modo workspace (dois repositórios), `work/active/` como
+canônico, estratégia de contexto e handoff por história.
+
+- **Nunca** commite nem faça push no repositório de **código** — só neste
+  repositório de specs.

@@ -1,0 +1,31 @@
+# Metadados da história — o arquivo "elo": liga a história às aplicações, ao
+# conhecimento e ao playbook relevantes. É o que a estratégia de carregamento
+# de contexto usa para resolver SÓ o necessário (veja "Estratégia de contexto"
+# no AGENTS.md) em vez de carregar o workspace inteiro.
+#
+# Molde: substitua os <...>.
+
+epic: PROJ-100
+story: PROJ-101
+title: <título da história>
+status_source: jira        # atribuição/status/sprint reais vivem no Jira
+
+# Aplicações que esta história toca — ids de applications/<id>/.
+applications:
+  - id: <example-app>
+    layer: back             # front | back | fullstack
+
+# Tópicos de knowledge/ que este trabalho específico precisa. Carregue só
+# isto, além do que já vem herdado do epic.yaml e do application.yaml.
+knowledge:
+  - <practices/example-practice>
+
+# Qual playbook descreve o fluxo de execução deste tipo de trabalho.
+playbook: implement-feature
+
+# Espelha (não substitui) os ids de sub-task do tasks.md, para automação
+# indexar sem parsear markdown.
+subtasks:
+  - id: <PROJ-105>
+    app: <example-app>
+    layer: back

@@ -1,0 +1,49 @@
+# Manifesto do workspace — metadados que orientam humanos e IAs.
+#
+# Este é o único arquivo que toda ferramenta/agente deve carregar sempre,
+# junto com o AGENTS.md. Ele é o índice: diz o que existe e onde, sem repetir
+# conteúdo de outros arquivos.
+#
+# Molde: preencha os <...> e mantenha a lista de camadas atualizada se a
+# estrutura mudar.
+
+workspace:
+  name: <nome-do-workspace>
+  description: <uma frase — o que este workspace organiza>
+  version: 1.0.0
+
+# Onde cada tipo de conhecimento/trabalho vive. Serve de mapa para automação
+# e para a IA decidir onde procurar/escrever.
+layers:
+  permanent:
+    applications: applications/   # metadados e docs por app (arquitetura, convenções...)
+    knowledge: knowledge/         # conhecimento reutilizável (linguagens, frameworks, práticas)
+    playbooks: playbooks/         # fluxos de execução reutilizáveis
+    agents: agents/               # personas de IA por responsabilidade
+    templates: templates/         # moldes de documentos
+    governance: governance/       # ADRs e padrões
+  temporary:
+    active_work: work/active/     # épicos e histórias em andamento
+    archived_work: work/archive/  # trabalho concluído (fora do hot path)
+  shared:
+    prompts: prompts/             # prompts reutilizáveis entre ferramentas
+
+# Adapters: pastas específicas de ferramenta. Devem ser finas e apenas
+# referenciar o conteúdo acima — nunca hospedar conteúdo canônico.
+adapters:
+  kiro: .kiro/                    # .kiro/specs/ é uma VIEW GERADA de work/active (veja automation/sync-kiro.js)
+  copilot: .github/
+  cursor: .cursor/                # opcional — o Cursor já lê AGENTS.md nativamente na raiz
+  claude_code: null               # lê AGENTS.md diretamente, sem adapter
+
+# Registro dos rastreadores de trabalho usados pelo time.
+trackers:
+  - name: jira
+    role: "fonte da verdade de status, atribuição e sprint"
+
+# Regras globais lidas por automation/*.js e pelos agentes.
+rules:
+  one_item_at_a_time: true        # um agente atua em uma história, task ou sub-task por vez
+  status_owner: tracker           # nunca copiar status/atribuição para os .md deste repo
+  spec_repo_writes: allowed       # pull -> editar -> commit/push é permitido AQUI
+  app_repo_writes: code_only_no_commit  # no repo de código: editar sim, commitar/push NÃO

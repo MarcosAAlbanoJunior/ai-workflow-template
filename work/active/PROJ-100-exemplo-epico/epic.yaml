@@ -1,0 +1,21 @@
+# Metadados do épico. Automação e IA leem este arquivo primeiro; os .md ao
+# lado são para contexto de negócio e design aprofundado.
+#
+# Molde: substitua os <...>.
+
+epic: PROJ-100
+title: <título do épico>
+status_source: jira        # o status/sprint real vive no Jira, nunca aqui
+
+applications:
+  - <example-app>           # ids que batem com applications/<id>/
+
+# Tópicos de knowledge/ relevantes para TODAS as histórias deste épico.
+# Uma história específica pode adicionar os seus próprios em story.yaml.
+knowledge:
+  - <practices/example-practice>
+
+stories:
+  - id: PROJ-101
+    title: <título da história>
+    path: PROJ-101-exemplo-historia/

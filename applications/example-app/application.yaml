@@ -1,0 +1,29 @@
+# Metadados da aplicação. É o arquivo que a automação e a IA leem primeiro —
+# os .md ao lado são para leitura humana e contexto aprofundado.
+#
+# Molde: substitua os <...>. O `id` (nome desta pasta) é o identificador usado
+# em applications/, em work/active/**/story.yaml e em automation/*.
+
+id: example-app
+name: <Nome legível da aplicação>
+layer: back                     # front | back | fullstack | mobile | infra
+description: <uma ou duas frases sobre o que a aplicação faz>
+
+repository:
+  url: <git url ou caminho local do repositório de código>
+  default_branch: main
+
+stack:
+  language: <ex.: Java 21>
+  framework: <ex.: Spring Boot>
+  database: <ex.: PostgreSQL>
+
+ownership:
+  team: <nome do time responsável>
+  contacts: [<nome ou canal de contato>]
+
+# Aponta para os documentos de conhecimento genérico (knowledge/) mais
+# relevantes para esta aplicação — a IA carrega esses tópicos ao trabalhar aqui.
+relevant_knowledge:
+  - <ex.: frameworks/example-framework>
+  - <ex.: practices/example-practice>

@@ -1,8 +1,15 @@
 # IDEs
 .idea/
 .vscode/
+.claude/
 *.iml
 
 # SO
 .DS_Store
 Thumbs.db
+
+# Gerado por automation/ — descartável, nunca é fonte de verdade.
+# Rode `node automation/sync-kiro.js` e `node automation/build-index.js`
+# após clonar (ver README.md) para recriar.
+.kiro/specs/
+.context/

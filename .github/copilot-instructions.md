@@ -10,8 +10,9 @@
 
 **A fonte de verdade é o [`AGENTS.md`](../AGENTS.md) na raiz.** Leia-o antes de
 qualquer implementação: lá estão as regras do **modo workspace** (dois
-repositórios), o fluxo de specs (`.kiro/specs/`), as skills (`.ai/skills/`) e o
-handoff **por história** (o `HANDOFF.md` dentro da pasta de cada história).
+repositórios), a estratégia de contexto, o trabalho ativo em
+[`work/active/`](../work/active/), os [playbooks](../playbooks/) e o handoff
+**por história** (o `handoff.md` dentro da pasta de cada história).
 
 > Liste no máximo dois ou três lembretes curtos, específicos do Copilot. Se um
 > lembrete explicar uma regra por completo, ele pertence ao `AGENTS.md`.
