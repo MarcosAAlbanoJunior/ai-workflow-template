@@ -9,11 +9,12 @@
 > de exemplo pelos seus (se precisar de algum). Apague as instruções em citação.
 
 **A fonte de verdade é o [`AGENTS.md`](../AGENTS.md) na raiz.** Leia-o antes de
-qualquer implementação: lá estão a arquitetura, as convenções, o fluxo de specs
-(`.kiro/specs/`), as skills (`.ai/skills/`) e o handoff de sessão
-(`.ai/HANDOFF.md`).
+qualquer implementação: lá estão as regras do **modo workspace** (dois
+repositórios), o fluxo de specs (`.kiro/specs/`), as skills (`.ai/skills/`) e o
+handoff **por história** (o `HANDOFF.md` dentro da pasta de cada história).
 
 > Liste no máximo dois ou três lembretes curtos, específicos do Copilot. Se um
 > lembrete explicar uma regra por completo, ele pertence ao `AGENTS.md`.
 
-- `<lembrete curto>`
+- **Nunca** commite nem faça push no repositório de **código** (o do app) — só
+  neste repo de specs. Detalhe na seção *Modo workspace* do `AGENTS.md`.

@@ -11,6 +11,40 @@
 
 ---
 
+## Modo workspace — dois repositórios
+
+Este repositório é um **workspace de IA**: contém **apenas specs**, não o código
+das aplicações. O código vive em **repositórios separados** (um por app),
+listados em [`apps.yml`](apps.yml).
+
+O trabalho envolve **dois repositórios ao mesmo tempo**:
+
+1. **Este repo (specs)** — a IA **lê** as specs, **atualiza** o progresso e
+   **commita/pusha aqui**.
+2. **O repo do app (código)** — a IA **escreve o código**, mas **NUNCA** commita
+   nem faz push; as mudanças ficam no working tree para o dev humano revisar e
+   commitar.
+
+**Regras invioláveis para todo agente:**
+
+1. **Um item por vez.** Atue em **uma** história **ou** **uma** task **ou**
+   **uma** sub-task por sessão. Nunca mais de um.
+2. **`pull` antes, `push` depois — só aqui.** Faça `git pull` ao começar e antes
+   de gravar. Ao concluir uma atualização de spec (ex.: sub-task marcada como
+   feita), faça `git commit` + `git push` **neste** repo.
+3. **No repo de código: nada de `commit`/`push`.** Deixe as alterações sem
+   commitar para o humano.
+4. **Jira é a verdade do fluxo.** Leia o Jira (via MCP) para saber atribuição e
+   status; **não atue em item atribuído a outra pessoa**. Nunca copie
+   status/responsável para os `.md`.
+5. **Onde codar.** Descubra o repo/caminho de cada app em [`apps.yml`](apps.yml).
+
+> **Setup sugerido:** abra um **workspace multi-root** com este repo de specs + o
+> repo do app lado a lado (o Kiro suporta), para a IA ler as specs aqui e editar
+> o código lá na mesma sessão.
+
+---
+
 ## Projeto
 
 > Descreva aqui o essencial para alguém (humano ou agente) entender o projeto em
@@ -39,23 +73,27 @@
 
 ## Specs — como demandas são definidas e construídas
 
-Toda demanda chega como um **épico**, e todo épico tem uma **spec** em
-`.kiro/specs/<PROJ-XX-epico>/`, com três arquivos:
+A demanda chega como **épico → histórias/tasks → sub-tasks**. Cada **épico** e
+cada **história** é uma **spec própria e flat** em `.kiro/specs/` (o Kiro só
+reconhece pastas diretas), agrupadas pelo nome:
 
-- `requirements.md` — **o quê e por quê** (histórias de usuário + critérios de
-  aceite testáveis).
-- `design.md` — **como** (decisões técnicas, estrutura, trade-offs).
-- `tasks.md` — **passos** (plano ordenado e verificável).
+- **Épico:** `.kiro/specs/PROJ-XX-<epico>/` — `requirements.md` (contexto +
+  índice das histórias) e `design.md` (design **compartilhado**). **Não tem tasks.**
+- **História:** `.kiro/specs/PROJ-XX.PROJ-YY-<historia>/` (prefixo do épico, para
+  agrupar) — `requirements.md` (história + critérios EARS), `design.md`
+  (opcional, só desta história) e `tasks.md` (as sub-tasks).
 
 **Regras para todo agente, em qualquer ferramenta:**
 
-1. **Leia a spec antes de escrever código.** Comece por `requirements.md`,
-   depois `design.md`, depois `tasks.md` do épico em questão.
-2. **Implemente contra as tasks.** Siga `tasks.md` na ordem, salvo dependência.
-3. **Mantenha `tasks.md` atualizado.** Ao concluir uma tarefa, marque-a
-   (`- [x]`). Ao descobrir trabalho novo, adicione como tarefa.
-4. **A spec é o contrato.** Se a realidade divergir da spec, atualize a spec na
-   mesma mudança — não deixe código e spec se distanciarem.
+1. **Leia a spec antes de escrever código.** Comece pelo `design.md` do épico
+   (contexto compartilhado), depois o `requirements.md` e o `tasks.md` da
+   história em questão.
+2. **Implemente contra as sub-tasks**, uma por vez, na ordem do `tasks.md`.
+3. **Mantenha o `tasks.md` atualizado.** Ao concluir uma sub-task, marque-a
+   (`- [x]`) e faça `pull`/`push` (veja "Modo workspace"). Trabalho novo vira
+   sub-task nova.
+4. **A spec é o contrato.** Se a realidade divergir, atualize a spec na mesma
+   mudança — não deixe código e spec se distanciarem.
 
 ### Níveis de demanda — do épico à sub-task
 
@@ -66,17 +104,20 @@ para que nada se duplique:
 | Nível              | Escopo                              | Onde vive | O que definir aqui |
 | ------------------ | ----------------------------------- | --------- | ------------------ |
 | **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
-| **Épico**          | Contexto geral da demanda           | uma spec: `.kiro/specs/<PROJ-XX-epico>/` | Objetivo do épico + desenho técnico compartilhado (`design.md`) e visão geral (`requirements.md`) |
-| **História**       | O que você vai implementar          | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` | Critérios de aceite (EARS) do comportamento esperado |
-| **Task / Sub-task**| Passos concretos                    | itens (e itens aninhados) em `tasks.md` | Passos técnicos verificáveis |
+| **Épico**          | Contexto geral da demanda           | spec própria: `.kiro/specs/PROJ-XX-<epico>/` | Contexto + índice das histórias (`requirements.md`) e design compartilhado (`design.md`) |
+| **História**       | O que você vai implementar          | spec própria: `.kiro/specs/PROJ-XX.PROJ-YY-<historia>/` | Critérios de aceite (EARS) + as sub-tasks (`tasks.md`) |
+| **Task / Sub-task**| Passos concretos, com onde atuar    | itens no `tasks.md` da história | Passo técnico + etiqueta `app · camada · repo-alvo` |
 
 **Por tipo de demanda:**
 
-- **História** (voltada ao usuário) → seção de requisito em `requirements.md`
-  (critérios em EARS) + grupo de tarefas em `tasks.md`, com o mesmo ID.
-- **Task técnica direta do épico** (sem história) → **não** entra em
-  `requirements.md`; vai direto como tarefa em `tasks.md`.
-- **Sub-task** → checklist aninhado sob a task correspondente em `tasks.md`.
+- **História** (voltada ao usuário) → sua própria spec, prefixada com o id do
+  épico, com critérios EARS + sub-tasks.
+- **Task técnica direta do épico** (sem história) → também vira uma spec irmã
+  prefixada (ex.: `PROJ-XX.PROJ-ZZ-<task>/`), com `tasks.md` e sem história de
+  usuário.
+- **Sub-task** → item no `tasks.md`, etiquetado com `app · camada (front/back) ·
+  repo-alvo`. Front e back podem coexistir na mesma história, cada sub-task no
+  seu repo.
 
 ### Notação EARS — critérios de aceite
 
@@ -96,29 +137,30 @@ Requirements Syntax), que os torna testáveis e sem ambiguidade:
 (requisitos, design, passos). Cite o ID (ex.: `PROJ-101`) na spec para
 rastreabilidade e **nunca copie status/responsável para dentro dos `.md`**.
 
-> Cada arquivo da spec de exemplo em [.kiro/specs/exemplo-epico/](.kiro/specs/exemplo-epico/)
-> descreve o que deve conter e já mostra essa hierarquia. Use-os como molde.
+> Os specs de exemplo mostram o padrão: o épico em
+> [.kiro/specs/PROJ-100-exemplo-epico/](.kiro/specs/PROJ-100-exemplo-epico/) e uma
+> história em
+> [.kiro/specs/PROJ-100.PROJ-101-exemplo-historia/](.kiro/specs/PROJ-100.PROJ-101-exemplo-historia/).
+> Cada arquivo descreve o que deve conter. Use-os como molde.
 
 ---
 
 ## Handoff de sessão — continuidade entre ferramentas e sessões
 
-Este projeto foi desenhado para que o trabalho possa passar entre diferentes
-ferramentas de IA (ou entre sessões da mesma ferramenta) sem perder contexto —
-por exemplo quando o orçamento de tokens/uso de uma acaba no meio da tarefa.
+O trabalho pode passar entre ferramentas (ou sessões) sem perder contexto — por
+exemplo quando o limite de uso de uma acaba no meio da história.
 
-O estado compartilhado da sessão vive em **[.ai/HANDOFF.md](.ai/HANDOFF.md)**.
+Como o workspace é **compartilhado por vários devs em paralelo**, o handoff é
+**por história**: cada spec de história tem seu próprio `HANDOFF.md`, dentro da
+pasta dela. Assim o bastão viaja junto com o trabalho e não conflita com o de
+outras histórias que outras pessoas estejam tocando.
 
 **Regras para todo agente:**
 
-1. **No início da sessão,** leia `.ai/HANDOFF.md` para saber o estado atual: o
-   que acabou de ser feito, quais decisões foram tomadas e o que vem a seguir.
-2. **Ao concluir um bloco de trabalho relevante** (ou antes de atingir um
-   limite), atualize `.ai/HANDOFF.md` com três coisas:
-   - **Feito** — o que você concluiu nesta sessão.
-   - **Decisões** — escolhas feitas e *por quê* (para o próximo agente não
-     rediscutir).
-   - **Próximos passos** — as próximas ações concretas, prontas para retomar.
+1. **No início da sessão,** leia o `HANDOFF.md` da história em que vai atuar.
+2. **Ao encerrar um bloco relevante** (ou antes de um limite), atualize esse
+   `HANDOFF.md` com três seções: **Feito**, **Decisões** (com o porquê) e
+   **Próximos passos**. Faça `pull` antes e `push` depois.
 3. Curto e atual. É um bastão de revezamento, não um changelog.
 
 ---

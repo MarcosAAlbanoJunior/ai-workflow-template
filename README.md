@@ -4,9 +4,35 @@
 > IA — uma fonte única de verdade (`AGENTS.md`), skills portáveis e specs
 > independentes de ferramenta.
 
-Este repositório é um **template**. Ele te dá uma estrutura pronta para trabalhar
-com qualquer agente de código moderno de forma consistente, sem amarrar o projeto
-a uma ferramenta específica. Clone, ajuste os placeholders e comece.
+Este repositório é um **workspace de IA orientado a specs**: ele contém **apenas
+as specs** das suas demandas (épicos, histórias, tasks) — **não o código**. A IA
+lê as specs daqui e implementa o código em **repositórios separados** (um por
+app), sem nunca commitar lá. Clone, ajuste os placeholders e comece.
+
+> Esta é a variante **workspace multi-app**. Para o modelo simples (specs junto
+> do código, num projeto só), veja a branch `main`.
+
+---
+
+## Modo workspace — dois repositórios
+
+O fluxo envolve **dois repositórios ao mesmo tempo**:
+
+| Repositório           | O que contém             | A IA pode...                        |
+| --------------------- | ------------------------ | ----------------------------------- |
+| **Este (specs)**      | épicos, histórias, tasks | `pull` → editar → `commit`/`push`   |
+| **O do app (código)** | o código real            | editar arquivos, mas **NUNCA** `commit`/`push` |
+
+Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
+
+- **Um item por vez** — uma história, ou uma task, ou uma sub-task.
+- **`pull` antes, `push` depois** — só neste repo de specs.
+- **No repo de código, nada de commit/push** — o dev humano revisa e commita.
+- **Jira é a verdade do status/atribuição** — a IA não toca em item de outro.
+- **[`apps.yml`](apps.yml)** diz onde está o código de cada app.
+
+> Dica: abra um workspace multi-root (specs + app lado a lado) para a IA ler as
+> specs aqui e editar o código lá na mesma sessão.
 
 ---
 
@@ -34,21 +60,25 @@ três com quatro princípios:
 .
 ├── README.md                          # este arquivo
 ├── AGENTS.md                          # fonte única de verdade (lida nativamente pelos agentes)
+├── apps.yml                           # registro: app → repo de código + stack + camada
 ├── .ai/                               # material neutro e portável (independe de ferramenta)
 │   ├── skills/
-│   │   └── exemplo-skill/
-│   │       └── SKILL.md               # skill portável (convenção aberta Agent Skills)
-│   ├── prompts/
-│   │   └── exemplo-prompt.md          # prompt reutilizável (molde)
-│   └── HANDOFF.md                     # estado da sessão para troca de ferramenta/sessão
+│   │   └── exemplo-skill/SKILL.md     # skill portável (convenção aberta Agent Skills)
+│   └── prompts/
+│       └── exemplo-prompt.md          # prompt reutilizável (molde)
 ├── .kiro/
 │   ├── steering/
-│   │   └── stack.md                   # orientação específica de ferramenta (opcional)
-│   └── specs/
-│       └── exemplo-epico/             # spec de exemplo (molde)
-│           ├── requirements.md        # notação EARS
-│           ├── design.md
-│           └── tasks.md
+│   │   ├── stack.md                   # orientação de ferramenta (opcional)
+│   │   └── workspace.md               # reforço das regras do modo workspace
+│   └── specs/                         # TUDO flat (exigência do Kiro)
+│       ├── PROJ-100-exemplo-epico/    # ÉPICO: contexto + design compartilhado
+│       │   ├── requirements.md        #   contexto + índice das histórias
+│       │   └── design.md
+│       └── PROJ-100.PROJ-101-exemplo-historia/   # HISTÓRIA (prefixo do épico)
+│           ├── requirements.md        #   história + critérios EARS
+│           ├── design.md              #   (opcional) design só da história
+│           ├── tasks.md               #   sub-tasks: app · camada · repo-alvo
+│           └── HANDOFF.md             #   handoff por história (anti-conflito)
 └── .github/
     ├── copilot-instructions.md        # ponteiro do Copilot para o AGENTS.md
     └── instructions/
@@ -65,9 +95,10 @@ três com quatro princípios:
 | Arquivo / pasta                     | Papel |
 | ----------------------------------- | ----- |
 | `AGENTS.md`                         | **A fonte de verdade.** Stack, arquitetura, convenções, e as regras de spec e handoff. Comece por aqui. |
-| `.kiro/specs/<epico>/`              | Uma spec por épico: `requirements.md` (o quê/por quê, em EARS), `design.md` (como) e `tasks.md` (passos). |
+| `apps.yml`                          | Registro dos apps → repositório de código, stack e camada. Diz à IA onde codar. |
+| `.kiro/specs/PROJ-XX-<epico>/`      | Spec do épico: contexto + índice das histórias (`requirements.md`) e design compartilhado (`design.md`). |
+| `.kiro/specs/PROJ-XX.PROJ-YY-<historia>/` | Spec da história (uma pasta cada): critérios EARS, design opcional, `tasks.md` (sub-tasks) e `HANDOFF.md` próprio. |
 | `.ai/skills/<skill>/SKILL.md`       | Procedimentos reutilizáveis que qualquer agente pode carregar sob demanda. |
-| `.ai/HANDOFF.md`                     | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
 | `.ai/prompts/`                       | Prompts recorrentes do projeto, para reúso literal. |
 | `.kiro/steering/`                    | Orientações que só uma ferramenta específica lê. Deve referenciar o `AGENTS.md`, nunca duplicá-lo. |
 | `.github/copilot-instructions.md`   | Ponteiro do Copilot para o `AGENTS.md` — algumas superfícies do Copilot (ex.: code review no github.com) leem apenas este arquivo. |
@@ -81,12 +112,12 @@ três com quatro princípios:
    GitHub) ou clone e reinicie o histórico.
 2. **Preencha o `AGENTS.md`.** Troque os placeholders (`<...>`) pela realidade do
    seu projeto: nome, stack, comandos, convenções.
-3. **Use a spec de exemplo como molde** em `.kiro/specs/exemplo-epico/` para
-   criar a spec do seu primeiro épico de verdade.
-4. **Escreva suas skills** em `.ai/skills/` conforme os procedimentos do time
-   forem se repetindo.
-5. **Aponte seu agente para o repositório.** A maioria lê o `AGENTS.md`
-   automaticamente; siga a documentação da sua ferramenta.
+3. **Preencha o [`apps.yml`](apps.yml)** com seus apps (repo de código + stack).
+4. **Use os specs de exemplo como molde** (`.kiro/specs/PROJ-100-exemplo-epico/`
+   e `.kiro/specs/PROJ-100.PROJ-101-exemplo-historia/`) para criar seu primeiro
+   épico e suas histórias.
+5. **Aponte seu agente para o repositório** (specs) e para o repo do app. A
+   maioria lê o `AGENTS.md` automaticamente; siga a documentação da ferramenta.
 
 ---
 
@@ -98,25 +129,20 @@ nível de demanda tem um lugar próprio, para que nada se duplique e cada coisa
 tenha uma fonte de verdade.
 
 ```
-REPOSITÓRIO  ── global · vale para TODOS os épicos
-│   AGENTS.md · .ai/skills · .ai/prompts · .kiro/steering · .github/instructions
-│   (arquitetura, convenções e skills do projeto inteiro)
-│
-├── ÉPICO = uma spec  →  .kiro/specs/PROJ-42-<epico>/
-│   │   design.md ........... contexto técnico geral do épico (compartilhado)
-│   │   requirements.md ..... visão do épico + todas as histórias
-│   │
-│   ├── HISTÓRIA (PROJ-101)  →  seção em requirements.md + grupo em tasks.md
-│   │   │   critérios de aceite em EARS  = o que você vai implementar
-│   │   │
-│   │   ├── TASK (PROJ-105) ........ item em tasks.md
-│   │   │   ├── sub-task .......... checklist aninhado
-│   │   │   └── sub-task
-│   │   └── TASK (PROJ-106)
-│   │
-│   └── HISTÓRIA (PROJ-102)  →  ...
-│
-└── ÉPICO = outra spec  →  .kiro/specs/PROJ-77-<epico>/
+REPOSITÓRIO (specs)  ── global · vale para TODOS os épicos
+    AGENTS.md · apps.yml · .ai/skills · .ai/prompts · .kiro/steering · .github/instructions
+
+ÉPICO = uma spec flat  →  .kiro/specs/PROJ-42-<epico>/
+    requirements.md ..... contexto + índice das histórias
+    design.md ........... design técnico compartilhado
+
+HISTÓRIA = uma spec flat  →  .kiro/specs/PROJ-42.PROJ-101-<historia>/
+    requirements.md ..... história + critérios EARS
+    tasks.md ............ SUB-TASKS: cada uma com app · camada (front/back) · repo-alvo
+    HANDOFF.md .......... bastão de revezamento desta história
+
+HISTÓRIA = outra spec flat  →  .kiro/specs/PROJ-42.PROJ-102-<historia>/
+    ...
 ```
 
 O detalhamento normativo de cada nível — a tabela de onde cada coisa é
@@ -168,58 +194,35 @@ Na prática, o ciclo de um épico novo fica assim:
    entra no mesmo fluxo.
 
 Nada é mapeado duas vezes; o único dever de casa é o do handoff — quem encerra
-a sessão atualiza `tasks.md` e `.ai/HANDOFF.md` para o próximo retomar.
+a sessão atualiza `tasks.md` e o `HANDOFF.md` da história para o próximo retomar.
 
 ---
 
 ## O fluxo de handoff entre ferramentas
 
-Este é o coração do template. Times raramente usam uma única ferramenta o tempo
-todo — cada uma tem forças diferentes, e o orçamento de tokens/uso de uma pode
-acabar no meio de uma tarefa. O handoff garante que trocar de ferramenta (ou
-apenas retomar amanhã) não custe o contexto.
+Times raramente usam uma única ferramenta o tempo todo, e o limite de uso de uma
+pode acabar no meio de uma história. O handoff garante que trocar de ferramenta
+(ou retomar amanhã) não custe o contexto.
 
-O estado vive em [`.ai/HANDOFF.md`](.ai/HANDOFF.md), com três seções:
-
-- **Feito** — o que foi concluído.
-- **Decisões** — escolhas feitas e *por quê* (para ninguém rediscutir).
-- **Próximos passos** — as próximas ações concretas, prontas para retomar.
+Como o workspace é **compartilhado por vários devs em paralelo**, o handoff é
+**por história**: cada spec de história tem seu próprio `HANDOFF.md`, dentro da
+pasta dela — assim viaja junto com o trabalho e não conflita com o de outras
+histórias. Cada um tem três seções: **Feito**, **Decisões** (com o porquê) e
+**Próximos passos**.
 
 ### O ciclo
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Ferramenta / Sessão A                                       │
-│                                                              │
-│  1. Lê .ai/HANDOFF.md .......... (de onde paramos?)          │
-│  2. Lê a spec do épico ......... (o quê / como)             │
-│  3. Trabalha, marcando tasks.md conforme conclui            │
-│  4. Antes de encerrar (ou no limite de tokens):             │
-│     escreve Feito / Decisões / Próximos passos no HANDOFF   │
-└───────────────────────────┬─────────────────────────────────┘
-                            │  git commit + push
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Ferramenta / Sessão B  (outra ferramenta, ou o dia seguinte)│
-│                                                              │
-│  1. Lê .ai/HANDOFF.md .......... retoma sem perder contexto │
-│  2. Continua de onde A parou                                │
-│  ...                                                         │
-└─────────────────────────────────────────────────────────────┘
+Sessão A (ex.: Kiro)                        Sessão B (Copilot, ou amanhã)
+1. pull                                     1. pull
+2. lê o HANDOFF.md da história         →    2. lê o HANDOFF.md da história
+3. trabalha, marca o tasks.md               3. continua de onde A parou
+4. atualiza HANDOFF.md → commit + push ─────┘
 ```
 
 Como tudo — spec, tasks e handoff — está versionado no Git, o próximo agente
-retoma com o mesmo entendimento, independentemente de qual ferramenta seja.
-
-> **Dica para repositórios de empresa:** no template, `.ai/HANDOFF.md` é commitado
-> como exemplo didático. Em um projeto real, escolha conforme o alcance do handoff:
->
-> - **Handoff pessoal, na mesma máquina** (ex.: alternar entre Copilot e Kiro ao
->   longo do dia) — mantenha-o fora do histórico compartilhado adicionando
->   `.ai/HANDOFF.md` ao exclude local (`.git/info/exclude`); o arquivo continua no
->   disco e o ciclo acima funciona sem o passo de commit.
-> - **Handoff que cruza máquinas ou pessoas** — aí o arquivo precisa viajar, e é o
->   `git commit + push` do diagrama que carrega o bastão.
+retoma com o mesmo entendimento, seja qual for a ferramenta. Aqui o `HANDOFF.md`
+é sempre commitado: ele precisa viajar entre pessoas e ferramentas.
 
 ---
 
@@ -229,6 +232,6 @@ Os requisitos usam **EARS** (Easy Approach to Requirements Syntax), que torna
 critérios de aceite testáveis e sem ambiguidade. A tabela de padrões vive na
 seção **"Notação EARS"** do [`AGENTS.md`](AGENTS.md) — a fonte que os agentes
 leem. Veja o molde preenchível em
-[`.kiro/specs/exemplo-epico/requirements.md`](.kiro/specs/exemplo-epico/requirements.md).
+[`.kiro/specs/PROJ-100.PROJ-101-exemplo-historia/requirements.md`](.kiro/specs/PROJ-100.PROJ-101-exemplo-historia/requirements.md).
 
 ---
