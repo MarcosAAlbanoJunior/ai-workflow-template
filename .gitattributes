@@ -1,0 +1,3 @@
+# Scripts de shell precisam de fim de linha LF sempre, mesmo em checkout no
+# Windows — um shebang com \r no fim pode falhar em alguns shells.
+hooks/* text eol=lf

@@ -106,8 +106,8 @@ Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
 | `agents/` | Personas de IA por responsabilidade. |
 | `templates/` | Moldes de ADR, contrato de API e bug report. |
 | `governance/` | ADRs e padrões que cruzam aplicações. |
-| `automation/` | Scripts que geram a view do Kiro, criam épicos/histórias, arquivam e validam. |
-| `.kiro/specs/` | **View gerada** — nunca edite diretamente; edite em `work/active/` e rode `sync-kiro.js`. |
+| `automation/` | `start-story.js`/`finish-story.js` (uso diário) + scripts que criam épicos/histórias, arquivam, sincronizam e validam. |
+| `.kiro/specs/` | **View gerada** — nunca edite diretamente; edite em `work/active/`. Sincroniza sozinha via git hook. |
 | `.github/copilot-instructions.md` / `.cursor/rules/` | Adapters finos — apontam para o `AGENTS.md`. |
 
 ---
@@ -132,9 +132,10 @@ work/active/PROJ-100-epico/PROJ-101-historia/   ← fonte (aninhado)
 .kiro/specs/PROJ-100.PROJ-101-historia/          ← view gerada (flat, para o Kiro)
 ```
 
-Depois de clonar, rode `node automation/sync-kiro.js` uma vez para o painel do
-Kiro refletir o trabalho ativo. O detalhamento e as alternativas descartadas
-estão em
+Depois de clonar, rode `git config core.hooksPath hooks` uma vez — a partir
+daí, `.kiro/specs/` se mantém sincronizada sozinha após `pull`/`checkout`
+(sem precisar lembrar de rodar nada). O detalhamento e as alternativas
+descartadas estão em
 [`governance/decisions/ADR-0001-arquitetura-do-workspace.md`](governance/decisions/ADR-0001-arquitetura-do-workspace.md).
 
 ---
@@ -148,11 +149,14 @@ estão em
    `applications/example-app/`).
 4. **Escreva o conhecimento reutilizável** do time em `knowledge/` conforme
    for surgindo — não tente preencher tudo de uma vez.
-5. **Crie seu primeiro épico/história** com `automation/new-epic.js` /
+5. **Rode `git config core.hooksPath hooks`** — mantém `.kiro/specs/`
+   sincronizada automaticamente se você usar Kiro.
+6. **Crie seu primeiro épico/história** com `automation/new-epic.js` /
    `new-story.js`, ou copiando o molde vivo em
    [`work/active/PROJ-100-exemplo-epico/`](work/active/PROJ-100-exemplo-epico/).
-6. **Rode `node automation/sync-kiro.js`** se usar Kiro.
-7. **Aponte seu agente para o repositório** (workspace) e para o repo do app.
+7. **No dia a dia**, use `automation/start-story.js <ID>` para começar e
+   `automation/finish-story.js <ID>` para fechar uma história.
+8. **Aponte seu agente para o repositório** (workspace) e para o repo do app.
    A maioria lê o `AGENTS.md` automaticamente.
 
 ---
@@ -168,11 +172,11 @@ e não conflita com o de outras histórias.
 ### O ciclo
 
 ```
-Sessão A (ex.: Kiro)                        Sessão B (Copilot, ou amanhã)
-1. pull                                     1. pull
-2. lê o handoff.md da história         →    2. lê o handoff.md da história
-3. trabalha, marca o tasks.md               3. continua de onde A parou
-4. atualiza handoff.md → commit + push ─────┘
+Sessão A (ex.: Kiro)                             Sessão B (Copilot, ou amanhã)
+1. start-story.js <ID>  (pull + briefing)        1. start-story.js <ID>
+2. lê o handoff.md no briefing              →    2. vê os "Próximos passos" de A
+3. trabalha, marca o tasks.md                    3. continua de onde A parou
+4. finish-story.js <ID>  (valida + commit + push) ┘
 ```
 
 Como tudo — spec, tasks e handoff — está versionado no Git, o próximo agente

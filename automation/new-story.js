@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACTIVE_DIR = path.join(ROOT, 'work', 'active');
@@ -72,8 +73,14 @@ function main() {
   }
 
   console.log(`História criada: ${path.relative(ROOT, targetDir)}`);
-  console.log('Lembre-se de adicionar a história ao índice em epic.yaml/requirements.md do épico.');
-  console.log('Próximo passo: preencher os arquivos e rodar automation/sync-kiro.js');
+
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'sync-kiro.js')], { cwd: ROOT, stdio: 'inherit' });
+  } catch {
+    console.log('⚠ sync-kiro.js falhou — rode manualmente se usar o Kiro.');
+  }
+
+  console.log('Próximo passo: preencher story.yaml (applications/knowledge/playbook) e os demais arquivos.');
 }
 
 main();

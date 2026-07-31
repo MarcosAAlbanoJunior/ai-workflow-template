@@ -1,0 +1,13 @@
+#!/bin/sh
+# Regenera .kiro/specs/ (view do Kiro) automaticamente apos merge/pull.
+# Nunca bloqueia a operacao - so avisa se a sincronizacao falhar.
+#
+# Instalado via: git config core.hooksPath hooks   (rode uma vez por clone)
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+
+if command -v node >/dev/null 2>&1; then
+  node "$ROOT_DIR/automation/sync-kiro.js" || echo "aviso: sync-kiro.js falhou - rode manualmente se usar o Kiro"
+else
+  echo "aviso: node nao encontrado - .kiro/specs/ nao foi sincronizado (rode automation/sync-kiro.js manualmente se usar o Kiro)"
+fi

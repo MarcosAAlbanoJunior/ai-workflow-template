@@ -12,20 +12,19 @@ status_source: jira        # atribuição/status/sprint reais vivem no Jira
 
 # Aplicações que esta história toca — ids de applications/<id>/.
 applications:
-  - id: <example-app>
+  - id: example-app          # troque pelos ids reais desta história
     layer: back             # front | back | fullstack
 
 # Tópicos de knowledge/ que este trabalho específico precisa. Carregue só
 # isto, além do que já vem herdado do epic.yaml e do application.yaml.
 knowledge:
-  - <practices/example-practice>
+  - practices/example-practice
 
 # Qual playbook descreve o fluxo de execução deste tipo de trabalho.
 playbook: implement-feature
 
-# Espelha (não substitui) os ids de sub-task do tasks.md, para automação
-# indexar sem parsear markdown.
-subtasks:
-  - id: <PROJ-105>
-    app: <example-app>
-    layer: back
+# Sem lista de sub-tasks aqui de propósito: o tasks.md já é a fonte real
+# (checklist editado o tempo todo). Espelhar isso em YAML criaria uma segunda
+# lista que diverge assim que alguém marcar uma sub-task sem atualizar aqui.
+# `automation/finish-story.js` lê o tasks.md diretamente quando precisa saber
+# o status das sub-tasks.

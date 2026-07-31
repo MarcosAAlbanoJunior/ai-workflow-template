@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACTIVE_DIR = path.join(ROOT, 'work', 'active');
@@ -51,10 +52,24 @@ async function main() {
     return;
   }
 
+  const promote = await confirm(
+    'Antes de arquivar: alguma decisão daqui deveria virar conhecimento permanente\n' +
+      '(knowledge/) ou um registro de decisão (governance/decisions/)? (s/N) '
+  );
+  if (promote) {
+    console.log('Pare aqui e promova o que for reutilizável antes de continuar — depois rode o comando de novo.');
+    return;
+  }
+
   fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
   fs.renameSync(srcDir, destDir);
   console.log(`Movido: work/active/${epicDirName} -> work/archive/${epicDirName}`);
-  console.log('Rode automation/sync-kiro.js para atualizar a view do Kiro.');
+
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'sync-kiro.js')], { cwd: ROOT, stdio: 'inherit' });
+  } catch {
+    console.log('⚠ sync-kiro.js falhou — rode manualmente se usar o Kiro.');
+  }
 }
 
 main();

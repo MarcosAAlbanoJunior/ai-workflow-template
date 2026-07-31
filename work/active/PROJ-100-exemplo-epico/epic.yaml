@@ -8,14 +8,15 @@ title: <título do épico>
 status_source: jira        # o status/sprint real vive no Jira, nunca aqui
 
 applications:
-  - <example-app>           # ids que batem com applications/<id>/
+  - example-app              # ids que batem com applications/<id>/ — troque pelos seus
 
 # Tópicos de knowledge/ relevantes para TODAS as histórias deste épico.
 # Uma história específica pode adicionar os seus próprios em story.yaml.
 knowledge:
-  - <practices/example-practice>
+  - practices/example-practice
 
-stories:
-  - id: PROJ-101
-    title: <título da história>
-    path: PROJ-101-exemplo-historia/
+# Sem lista de histórias aqui de propósito: a estrutura de pastas (subpastas
+# deste épico com story.yaml) já É o índice. Uma lista manual paralela
+# divergiria da realidade assim que alguém esquecesse de atualizá-la.
+# `node automation/build-index.js` deriva a lista das pastas quando precisar
+# dela em formato de máquina.

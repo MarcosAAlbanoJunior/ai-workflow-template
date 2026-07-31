@@ -31,9 +31,9 @@ O trabalho envolve **dois repositórios ao mesmo tempo**:
 
 1. **Um item por vez.** Atue em **uma** história **ou** **uma** task **ou**
    **uma** sub-task por sessão. Nunca mais de um.
-2. **`pull` antes, `push` depois — só aqui.** Faça `git pull` ao começar e
-   antes de gravar. Ao concluir uma atualização (ex.: sub-task marcada como
-   feita), faça `git commit` + `git push` **neste** repo.
+2. **`pull` antes, `push` depois — só aqui.** `node automation/start-story.js`
+   e `node automation/finish-story.js` já fazem isso — use-os em vez de rodar
+   `git pull`/`git commit`/`git push` manualmente.
 3. **No repo de código: nada de `commit`/`push`.** Deixe as alterações sem
    commitar para o humano.
 4. **Jira é a verdade do fluxo.** Leia o Jira (via MCP) para saber atribuição
@@ -103,19 +103,25 @@ work/active/<EPIC>-<slug>/
 
 **Regras para todo agente, em qualquer ferramenta:**
 
+0. **Comece com `node automation/start-story.js <ID>` e termine com
+   `node automation/finish-story.js <ID>`.** O primeiro localiza a história,
+   atualiza o workspace (e o app, se configurado) e resume o que ler; o
+   segundo confere pendências, valida a documentação e fecha a sessão. Entre
+   os dois, siga as regras abaixo.
 1. **Leia a spec antes de escrever código.** Comece pelo `design.md` do épico
    (contexto compartilhado), depois o `requirements.md` e o `tasks.md` da
    história em questão. Siga a estratégia de contexto abaixo para carregar só
    o necessário.
 2. **Implemente contra as sub-tasks**, uma por vez, na ordem do `tasks.md`.
 3. **Mantenha o `tasks.md` atualizado.** Ao concluir uma sub-task, marque-a
-   (`- [x]`), atualize o `handoff.md` e faça `pull`/`push`. Trabalho novo vira
-   sub-task nova.
+   (`- [x]`) e atualize o `handoff.md` — `finish-story.js` cuida do
+   `pull`/`push`. Trabalho novo vira sub-task nova.
 4. **A spec é o contrato.** Se a realidade divergir, atualize a spec na mesma
    mudança — não deixe código e spec se distanciarem.
 5. **`.kiro/specs/` é uma view gerada, não a fonte.** Nunca a edite
-   diretamente — edite em `work/active/` e rode
-   `node automation/sync-kiro.js`.
+   diretamente — edite em `work/active/`. A view se regenera sozinha (git
+   hook + os scripts de criação/arquivamento); só rode
+   `node automation/sync-kiro.js` manualmente se precisar forçar antes disso.
 
 ### Níveis de demanda — do épico à sub-task
 
@@ -289,12 +295,17 @@ em [`prompts/`](prompts/) para reúso literal entre ferramentas.
 
 ### Comandos do workspace
 
+> **Setup (uma vez por clone):** `git config core.hooksPath hooks` — ativa a
+> sincronização automática de `.kiro/specs/` após `pull`/`checkout`.
+
 | Tarefa | Comando |
 | ------ | ------- |
-| Gerar view do Kiro | `node automation/sync-kiro.js` |
+| **Iniciar uma história** | `node automation/start-story.js <ID>` |
+| **Finalizar uma história** | `node automation/finish-story.js <ID>` |
 | Criar épico | `node automation/new-epic.js <ID> <slug> "<título>"` |
 | Criar história | `node automation/new-story.js <epic-dir> <ID> <slug> "<título>"` |
 | Arquivar épico concluído | `node automation/archive-epic.js <epic-dir>` |
+| Gerar view do Kiro manualmente | `node automation/sync-kiro.js` (normalmente automático) |
 | Validar links dos docs | `node automation/validate-docs.js` |
 | Gerar índice de contexto | `node automation/build-index.js` |
 

@@ -10,8 +10,13 @@ layer: back                     # front | back | fullstack | mobile | infra
 description: <uma ou duas frases sobre o que a aplicação faz>
 
 repository:
-  url: <git url ou caminho local do repositório de código>
+  url: <git url do repositório de código>
   default_branch: main
+  # Opcional — caminho local ONDE VOCÊ costuma clonar este repo nesta máquina
+  # (ex.: D:/repos/example-app). Se preenchido, `automation/start-story.js`
+  # atualiza este repo junto do workspace ao iniciar uma história. Deixe vazio
+  # se não usar sempre o mesmo caminho — o script só pula essa etapa.
+  local_path: <opcional>
 
 stack:
   language: <ex.: Java 21>
