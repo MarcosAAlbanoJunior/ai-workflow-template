@@ -36,15 +36,21 @@ O trabalho envolve **dois repositórios ao mesmo tempo**:
    `git pull`/`git commit`/`git push` manualmente.
 3. **No repo de código: nada de `commit`/`push`.** Deixe as alterações sem
    commitar para o humano.
-4. **Jira é a verdade do fluxo.** Leia o Jira (via MCP) para saber atribuição
-   e status; **não atue em item atribuído a outra pessoa**. Nunca copie
-   status/responsável para os `.md`.
-5. **Onde codar.** Descubra o repositório de cada app em
-   [`applications/<id>/application.yaml`](applications/).
+4. **Jira e Confluence são acessados via MCP** (ver
+   [`workspace.yaml: integrations:`](workspace.yaml)) — use-os para ler
+   atribuição/status/sprint (Jira é a verdade do fluxo — **não atue em item
+   atribuído a outra pessoa**, nunca copie status/responsável para os `.md`)
+   e para buscar o conteúdo de PRD/ERD/EDD ao criar a spec de um épico (ver
+   [`work/README.md`](work/README.md)).
+5. **Repositório de código não tem esse tipo de acesso.** Não há MCP nem
+   acesso remoto a Git para código — cada repo precisa estar **clonado e
+   aberto localmente** para a IA ler/escrever nele. Descubra o repositório de
+   cada app em [`applications/<id>/application.yaml`](applications/).
 
-> **Setup sugerido:** abra um **workspace multi-root** com este repo + o repo
-> do app lado a lado, para a IA ler as specs aqui e editar o código lá na
-> mesma sessão.
+> **Setup obrigatório para tocar em código:** abra um **workspace multi-root**
+> com este repo + o repo do app lado a lado — sem isso a IA não tem como
+> acessar o código, mesmo sabendo o `repository.url`. Specs (aqui) e
+> Jira/Confluence são as únicas fontes remotas que ela alcança sozinha.
 
 ---
 

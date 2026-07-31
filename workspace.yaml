@@ -36,10 +36,21 @@ adapters:
   cursor: .cursor/                # opcional — o Cursor já lê AGENTS.md nativamente na raiz
   claude_code: null               # lê AGENTS.md diretamente, sem adapter
 
-# Registro dos rastreadores de trabalho usados pelo time.
-trackers:
+# Fontes externas que o time usa, e como a IA acessa cada uma. Ajuste os
+# nomes/servidores conforme sua configuração de MCP.
+integrations:
   - name: jira
-    role: "fonte da verdade de status, atribuição e sprint"
+    role: "fonte da verdade de status, atribuição e sprint; épicos/histórias/tasks"
+    access: mcp   # ex.: MCP do Atlassian
+  - name: confluence
+    role: "documentação de origem dos épicos (PRD/ERD/EDD) — linkada em epic.yaml: references:"
+    access: mcp   # ex.: MCP do Atlassian
+
+# IMPORTANTE: repositórios de CÓDIGO não têm o mesmo tipo de acesso acima.
+# Não há acesso remoto a Git — cada repo precisa estar clonado e aberto
+# localmente (workspace multi-root) para a IA ler/escrever nele. Ver
+# applications/<id>/application.yaml: repository.local_path.
+code_access: local_only
 
 # Regras globais lidas por automation/*.js e pelos agentes.
 rules:

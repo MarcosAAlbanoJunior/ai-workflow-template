@@ -61,6 +61,21 @@ dois são fontes complementares (ver "Rastreador × spec" no
 Jira o fluxo/status; **esta pasta guarda o conteúdo que a IA e o time
 implementam contra**, destilado do resto.
 
+**Com MCP do Atlassian configurado** (Jira + Confluence — ver
+[`workspace.yaml: integrations:`](../workspace.yaml)), o pedido é simples:
+diga à IA **"cria a spec do épico `<ID-do-Jira>`"**. Ela busca o épico, as
+histórias, as tasks/sub-tasks e o(s) documento(s) linkado(s) de Confluence
+diretamente via MCP, e segue os passos abaixo sozinha — incluindo destilar o
+PRD/ERD/EDD (ela lê o documento inteiro via MCP, mas escreve só o essencial
+no `requirements.md`/`design.md`, mantendo o link em `references:`). O único
+ponto que costuma precisar de confirmação humana é **qual task vai para qual
+`app`/`camada`** — o Jira não sabe o mapeamento para
+[`applications/<id>/`](../applications/); a IA pode arriscar um palpite pelo
+texto da task, mas vale conferir.
+
+**Sem MCP** (ou se preferir fazer manualmente), os mesmos passos, com você
+fornecendo o conteúdo:
+
 1. **Crie a pasta do épico**, com o ID do Jira:
    `node automation/new-epic.js <ID-do-Jira> <slug> "<título>"`.
 2. **Preencha `epic.yaml: references:`** com os links do PRD/ERD/EDD no
@@ -79,3 +94,8 @@ Quem faz isso não é fixo — pode ser o Tech Lead (que já tem o contexto do
 Confluence) ou o primeiro dev que pegar a primeira história do épico. O que
 importa é que a spec exista **antes** de alguém rodar
 [`automation/start-story.js`](../automation/start-story.js) nela.
+
+**Importante mesmo com MCP:** Jira e Confluence são alcançados remotamente
+pela IA, mas **repositórios de código não** — não há acesso remoto a Git.
+Criar a spec não precisa do repo do app aberto; **implementar** a história,
+sim (ver "Modo workspace" no [`AGENTS.md`](../AGENTS.md)).
