@@ -11,7 +11,9 @@
 > A abordagem técnica do épico e como ela se encaixa na arquitetura descrita em
 > [`AGENTS.md`](../../../AGENTS.md) e nos docs relevantes de
 > [`applications/`](../../../applications/) e [`knowledge/`](../../../knowledge/).
-> Um diagrama simples costuma bastar.
+> Um diagrama simples costuma bastar. Se vier de um ERD/EDD no Confluence
+> (linkado em [`epic.yaml: references:`](epic.yaml)), destile aqui só as
+> decisões que este workspace precisa — o documento completo continua lá.
 
 ## Decisões compartilhadas
 

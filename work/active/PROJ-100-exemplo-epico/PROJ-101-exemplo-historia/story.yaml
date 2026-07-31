@@ -23,6 +23,11 @@ knowledge:
 # Qual playbook descreve o fluxo de execução deste tipo de trabalho.
 playbook: implement-feature
 
+# Opcional — só se esta história tiver um documento próprio no Confluence
+# (além do PRD/ERD/EDD do épico, em ../epic.yaml). Remova se não houver.
+references:
+  doc: <link específico desta história, se existir>
+
 # Sem lista de sub-tasks aqui de propósito: o tasks.md já é a fonte real
 # (checklist editado o tempo todo). Espelhar isso em YAML criaria uma segunda
 # lista que diverge assim que alguém marcar uma sub-task sem atualizar aqui.

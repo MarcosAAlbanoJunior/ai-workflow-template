@@ -14,6 +14,11 @@
 > O problema que o épico resolve, para quem, e o valor que entrega. É o pano de
 > fundo comum a todas as histórias. Sem detalhe de implementação — isso é o
 > [`design.md`](design.md).
+>
+> Se este épico nasceu de um PRD/ERD/EDD no Confluence (ou equivalente), linke
+> os documentos em [`epic.yaml: references:`](epic.yaml) e **traga aqui só o
+> essencial destilado** — não copie o documento inteiro. Se o PRD mudar
+> depois, você não quer duas fontes divergindo.
 
 **Épico (Jira):** `<PROJ-XX>` — `<título do épico>`
 

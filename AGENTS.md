@@ -164,6 +164,10 @@ Requirements Syntax), que os torna testáveis e sem ambiguidade:
 **fluxo** (status, responsável, sprint); a spec guarda o **conteúdo**
 (requisitos, design, passos). Cite o ID (ex.: `PROJ-101`) na spec para
 rastreabilidade e **nunca copie status/responsável para dentro dos `.md`**.
+Se o épico nasceu de documentação em Confluence (PRD/ERD/EDD), o mesmo
+princípio vale: linke em `epic.yaml: references:`, **destile, não copie** —
+veja o passo a passo em [`work/README.md`](work/README.md), seção "Da
+documentação e do Jira até a spec aqui".
 
 > O molde vivo do padrão épico/história está em
 > [`work/active/PROJ-100-exemplo-epico/`](work/active/PROJ-100-exemplo-epico/).

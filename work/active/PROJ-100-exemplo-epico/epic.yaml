@@ -15,6 +15,15 @@ applications:
 knowledge:
   - practices/example-practice
 
+# Documentos de origem no Confluence (ou equivalente) que motivaram este
+# épico. NÃO copie o conteúdo deles para requirements.md/design.md — linke
+# aqui e traga só o essencial destilado para lá. Remova os campos que não
+# usar; adicione outros se o time tiver mais tipos de documento.
+references:
+  prd: <link do PRD no Confluence>
+  erd: <link do ERD no Confluence>
+  edd: <link do EDD no Confluence>
+
 # Sem lista de histórias aqui de propósito: a estrutura de pastas (subpastas
 # deste épico com story.yaml) já É o índice. Uma lista manual paralela
 # divergiria da realidade assim que alguém esquecesse de atualizá-la.

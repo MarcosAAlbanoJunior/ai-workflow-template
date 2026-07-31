@@ -50,3 +50,32 @@ Use os moldes em [`templates/`](../templates/), ou o script
 [`automation/new-story.js`](../automation/new-story.js) para gerar o esqueleto.
 Veja um exemplo completo em
 [`active/PROJ-100-exemplo-epico/`](active/PROJ-100-exemplo-epico/).
+
+### Da documentação e do Jira até a spec aqui
+
+O caminho comum: alguém (tipicamente o Tech Lead) escreve a documentação de
+negócio/técnica num Confluence (ou equivalente) e cria o Épico com suas
+Histórias/Tasks/Sub-tasks no Jira. Isso **não substitui** a spec aqui — os
+dois são fontes complementares (ver "Rastreador × spec" no
+[`AGENTS.md`](../AGENTS.md)): o Confluence guarda a documentação completa e o
+Jira o fluxo/status; **esta pasta guarda o conteúdo que a IA e o time
+implementam contra**, destilado do resto.
+
+1. **Crie a pasta do épico**, com o ID do Jira:
+   `node automation/new-epic.js <ID-do-Jira> <slug> "<título>"`.
+2. **Preencha `epic.yaml: references:`** com os links do PRD/ERD/EDD no
+   Confluence — é o rastro de volta à documentação completa.
+3. **Preencha `requirements.md` e `design.md` do épico** com o essencial
+   *destilado* do PRD/ERD/EDD — **não copie os documentos inteiros.** Se a
+   fonte mudar depois, duas cópias divergem; uma referência não.
+4. **Para cada História do Jira**, rode
+   `node automation/new-story.js <epic-dir> <ID-da-história> <slug> "<título>"`
+   e traduza a descrição/critério de aceite da Jira Story para critérios em
+   notação **EARS** no `requirements.md` da história.
+5. **Preencha `tasks.md`** com as Tasks/Sub-tasks do Jira, etiquetadas com
+   `app`/`camada` (ver [`applications/`](../applications/)).
+
+Quem faz isso não é fixo — pode ser o Tech Lead (que já tem o contexto do
+Confluence) ou o primeiro dev que pegar a primeira história do épico. O que
+importa é que a spec exista **antes** de alguém rodar
+[`automation/start-story.js`](../automation/start-story.js) nela.
