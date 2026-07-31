@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "atualiza-handoff-ao-encerrar",
+      "description": "MOLDE (desabilitado). Ao fim de cada turno, pede ao agente que mantenha o bastao de .ai/HANDOFF.md em dia, automatizando a regra de handoff do AGENTS.md. Acoes 'agent' disparam um loop de agente e consomem creditos — habilite mudando 'enabled' para true apenas se quiser essa cobranca a cada turno.",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "Se neste turno voce concluiu um bloco de trabalho relevante (task de .kiro/specs/*/tasks.md marcada, decisao tecnica tomada ou mudanca de rumo), atualize .ai/HANDOFF.md preenchendo Feito / Decisoes / Proximos passos conforme o AGENTS.md. Se nada relevante mudou, nao faca nada e nao edite arquivo algum."
+      },
+      "enabled": false
+    }
+  ]
+}

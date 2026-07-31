@@ -65,7 +65,7 @@ para que nada se duplique:
 
 | Nível              | Escopo                              | Onde vive | O que definir aqui |
 | ------------------ | ----------------------------------- | --------- | ------------------ |
-| **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
+| **Repositório**    | Global — vale para **todos** os épicos | `AGENTS.md`, `.ai/skills/`, `.ai/prompts/`, `.kiro/steering/`, `.kiro/hooks/`, `.kiro/powers/`, `.github/instructions/` | Arquitetura, convenções e skills que valem para o projeto inteiro |
 | **Épico**          | Contexto geral da demanda           | uma spec: `.kiro/specs/<PROJ-XX-epico>/` | Objetivo do épico + desenho técnico compartilhado (`design.md`) e visão geral (`requirements.md`) |
 | **História**       | O que você vai implementar          | uma seção em `requirements.md` + o grupo de mesmo ID em `tasks.md` | Critérios de aceite (EARS) do comportamento esperado |
 | **Task / Sub-task**| Passos concretos                    | itens (e itens aninhados) em `tasks.md` | Passos técnicos verificáveis |

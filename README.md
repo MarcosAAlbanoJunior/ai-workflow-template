@@ -41,9 +41,20 @@ três com quatro princípios:
 │   ├── prompts/
 │   │   └── exemplo-prompt.md          # prompt reutilizável (molde)
 │   └── HANDOFF.md                     # estado da sessão para troca de ferramenta/sessão
-├── .kiro/
+├── .kiro/                             # superfícies nativas do Kiro (mapa em .kiro/README.md)
+│   ├── README.md                      # o que o Kiro lê/executa em cada pasta
 │   ├── steering/
-│   │   └── stack.md                   # orientação específica de ferramenta (opcional)
+│   │   ├── stack.md                   # steering sempre no contexto (inclusion: always)
+│   │   ├── exemplo-por-arquivo.md     # steering condicional por glob (inclusion: fileMatch)
+│   │   └── exemplo-manual.md          # steering sob demanda (#nome no chat)
+│   ├── hooks/
+│   │   ├── README.md                  # como funcionam os agent hooks (JSON não comenta)
+│   │   ├── exemplo-hook-agente.json   # hook com ação de agente (vem desabilitado)
+│   │   └── exemplo-hook-comando.json  # hook com ação de comando (vem desabilitado)
+│   ├── powers/
+│   │   └── exemplo-power/             # molde de power: POWER.md + mcp.json + steering/
+│   ├── settings/
+│   │   └── mcp.json                   # servidores MCP do workspace (molde, desligado)
 │   └── specs/
 │       └── exemplo-epico/             # spec de exemplo (molde)
 │           ├── requirements.md        # notação EARS
@@ -69,7 +80,11 @@ três com quatro princípios:
 | `.ai/skills/<skill>/SKILL.md`       | Procedimentos reutilizáveis que qualquer agente pode carregar sob demanda. |
 | `.ai/HANDOFF.md`                     | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
 | `.ai/prompts/`                       | Prompts recorrentes do projeto, para reúso literal. |
-| `.kiro/steering/`                    | Orientações que só uma ferramenta específica lê. Deve referenciar o `AGENTS.md`, nunca duplicá-lo. |
+| `.kiro/steering/`                    | Orientações que o Kiro carrega no contexto — sempre, por glob (`fileMatch`) ou sob demanda (`manual`). Deve referenciar o `AGENTS.md`, nunca duplicá-lo. |
+| `.kiro/hooks/`                       | Agent hooks do Kiro: automações por evento (salvar arquivo, antes de uma ferramenta, fim do turno) que **cobram** as regras do `AGENTS.md`. Explicação em [`.kiro/hooks/README.md`](.kiro/hooks/README.md). |
+| `.kiro/powers/`                      | Powers do Kiro: pacotes instaláveis de capacidade (onboarding + steering sob demanda + MCP). Versionados aqui, instalados via *Powers panel*. |
+| `.kiro/settings/mcp.json`            | Servidores MCP disponíveis para o Kiro neste workspace. |
+| `.kiro/README.md`                    | Mapa das superfícies do Kiro e as regras de convivência delas com o restante do template. |
 | `.github/copilot-instructions.md`   | Ponteiro do Copilot para o `AGENTS.md` — algumas superfícies do Copilot (ex.: code review no github.com) leem apenas este arquivo. |
 | `.github/instructions/`             | Regras com escopo de arquivo (glob) para ferramentas que suportam esse formato. |
 
@@ -99,7 +114,7 @@ tenha uma fonte de verdade.
 
 ```
 REPOSITÓRIO  ── global · vale para TODOS os épicos
-│   AGENTS.md · .ai/skills · .ai/prompts · .kiro/steering · .github/instructions
+│   AGENTS.md · .ai/skills · .ai/prompts · .kiro/steering · .kiro/hooks · .kiro/powers · .github/instructions
 │   (arquitetura, convenções e skills do projeto inteiro)
 │
 ├── ÉPICO = uma spec  →  .kiro/specs/PROJ-42-<epico>/

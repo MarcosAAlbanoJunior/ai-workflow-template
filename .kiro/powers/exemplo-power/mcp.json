@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "exemplo-servidor": {
+      "command": "<executavel, ex.: npx ou uvx>",
+      "args": ["<pacote do servidor MCP, ex.: -y @exemplo/mcp-server>"],
+      "env": {
+        "EXEMPLO_TOKEN": "${EXEMPLO_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "verifica-ao-salvar",
+      "description": "MOLDE (desabilitado). Roda um comando local (lint/teste rapido) ao salvar arquivos de codigo; a saida entra no contexto do agente, entao ele ve e corrige o que quebrou. Troque o matcher pelo regex dos seus arquivos e o command pelo comando real do projeto (a tabela de comandos vive no AGENTS.md), depois mude 'enabled' para true.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx|js|py|go|java)$",
+      "action": {
+        "type": "command",
+        "command": "<comando de verificacao do projeto, ex.: npm run lint>"
+      },
+      "timeout": 60,
+      "enabled": false
+    }
+  ]
+}
