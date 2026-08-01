@@ -58,3 +58,25 @@ rules:
   status_owner: tracker           # nunca copiar status/atribuição para os .md deste repo
   spec_repo_writes: allowed       # pull -> editar -> commit/push é permitido AQUI
   app_repo_writes: code_only_no_commit  # no repo de código: editar sim, commitar/push NÃO
+
+# Espelho legível por máquina dos três limites da matriz de permissões
+# (a matriz completa, com condições e restrições, está no AGENTS.md).
+ai_permissions:
+  confluence: read_only           # nunca escreve — em nenhuma situação
+  jira: read_write_comments_on_request  # nunca transiciona status nem reatribui
+  workspace_active_item: read_write     # escrita autônoma: só o item da sessão
+  workspace_other: read_on_request      # demais pastas: escrita só sob pedido explícito
+  app_code: write_no_publish      # edita arquivos; sem commit/push/branch
+  generated_views: never_edit     # .kiro/specs/ e .context/ — regenere, não edite
+
+# Tipos de work item. O tipo é um ATRIBUTO do item (campo `type:` no
+# story.yaml), nunca uma pasta separada. Ver governance/standards/modelo-operacional.md
+work_item_types:
+  - epic
+  - story
+  - task
+  - subtask
+  - bug
+  - spike
+  - improvement
+  - technical-debt

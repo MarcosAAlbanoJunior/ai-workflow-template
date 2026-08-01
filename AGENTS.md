@@ -54,6 +54,45 @@ O trabalho envolve **dois repositórios ao mesmo tempo**:
 
 ---
 
+## Permissões da IA
+
+Três limites resumem tudo abaixo:
+
+1. **A IA nunca publica.** Sem `push` no repo de código, sem transição de
+   status no Jira, sem escrita no Confluence. Publicar é ato humano.
+2. **Escrita autônoma só no item de trabalho ativo** e no código das
+   aplicações que esse item declara. Qualquer outra escrita exige **pedido
+   explícito do dev na sessão atual**.
+3. **Confluence é somente leitura. Sempre.**
+
+| Recurso | Ler | Escrever | Quando pode escrever | Restrições |
+| ------- | --- | -------- | -------------------- | ---------- |
+| **Confluence** (MCP) | ✅ sob demanda | ❌ **nunca** | — | Só páginas alcançadas por link em `references:` ou por ID informado. Não navegue o espaço inteiro. |
+| **Jira** (MCP) | ✅ sempre | ⚠️ só comentário | Apenas quando o dev pedir explicitamente, e só no item da sessão | ❌ nunca transicione status, reatribua, altere sprint/estimativa ou crie itens. ❌ nunca atue em item atribuído a outra pessoa. |
+| **`work/active/<item ativo>/`** | ✅ | ✅ | Durante toda a sessão daquele item | Um item por sessão. Nunca edite a pasta de outro item, nem de outro épico. |
+| **`work/active/` (demais itens)** | ⚠️ só se referenciado | ❌ | — | Não escaneie o diretório em busca de contexto extra. |
+| **`work/archive/`** | ✅ sob demanda | ❌ | — | Consulta histórica apenas. Arquivar é feito por `archive-epic.js`, com o humano. |
+| **`applications/<id>/`** | ✅ (só as apps do item) | ⚠️ sob pedido | Quando a realidade do app mudou e o dev pediu para registrar | Doc de app é conhecimento durável — não escreva nada específico da história ali. |
+| **`knowledge/`** | ⚠️ só tópicos declarados | ⚠️ sob pedido | Promoção de aprendizado, tipicamente no fechamento do épico | ❌ nunca carregue a pasta inteira. ❌ nada específico de uma aplicação. |
+| **`playbooks/`, `agents/`, `templates/`, `prompts/`** | ✅ | ⚠️ sob pedido | Quando o dev pedir para criar/ajustar um fluxo | Mudar um playbook muda o comportamento de todas as histórias — confirme antes. |
+| **`governance/decisions/`** | ✅ | ⚠️ só propor **novo** ADR | Sob pedido, para registrar uma decisão tomada | ❌ **nunca** edite um ADR já aceito — supersede com um novo. |
+| **`governance/standards/`** | ✅ | ⚠️ sob pedido | Quando um padrão do time mudar | — |
+| **`AGENTS.md`, `workspace.yaml`** | ✅ **sempre** | ⚠️ só sob pedido explícito | Quando o time decidir mudar as regras | É a constituição do workspace: alterar é decisão do time, nunca efeito colateral de uma história. |
+| **`.kiro/specs/`, `.context/`** | ✅ | ❌ **nunca à mão** | — | São views geradas e descartáveis. Edite a fonte em `work/active/` e rode `sync-kiro.js`/`build-index.js`. |
+| **Código do app** (arquivos) | ✅ | ✅ | Dentro do `local_path` das apps declaradas no item ativo | ❌ nada fora desse caminho. ❌ não toque em app que o item não declara. |
+| **Git — este workspace** | ✅ | ✅ `pull`/`commit`/`push` | Somente via `start-story.js` / `finish-story.js` | ❌ nunca `force-push`, `rebase`, `reset --hard` ou `checkout` de branch. Commits ficam escopados à pasta do item. |
+| **Git — repo do app** | ✅ `status`, `diff`, `log`, `pull` | ❌ **nunca** | — | ❌ sem `commit`, `push`, `branch`, `checkout`, `stash`, `merge`. O dev cria a branch e publica. |
+| **Arquivos locais fora dos dois repos** | ❌ | ❌ | Só um caminho que o dev indicar na sessão | Nunca vasculhe o disco em busca de contexto. |
+| **Segredos** (`.env`, credenciais, tokens) | ❌ | ❌ | — | Nunca leia, nunca copie valores para spec, handoff, commit ou comentário no Jira. |
+
+Legenda: ✅ permitido · ⚠️ condicional · ❌ proibido.
+
+A doutrina por trás desta matriz (fontes de verdade, fluxo da informação,
+fluxo do dev) está em
+[`governance/standards/modelo-operacional.md`](governance/standards/modelo-operacional.md).
+
+---
+
 ## Camadas do workspace
 
 O workspace separa **conhecimento permanente** (muda devagar, é reutilizado) de
@@ -153,6 +192,15 @@ lugar, para que nada se duplique:
   (front/back)`. Front e back podem coexistir na mesma história, cada
   sub-task na sua aplicação (ver [`applications/`](applications/)).
 
+**Nem toda demanda é história.** Bugs, spikes, improvements e dívida técnica
+são o mesmo tipo de artefato — um **work item** — com um `type:` diferente no
+`story.yaml`, que determina o playbook padrão e o formato do
+`requirements.md`. E **nem todo item merece uma pasta**: itens pequenos são
+trabalhados direto do ticket do Jira, com o playbook do tipo. A tabela de
+tipos e o critério de "quando criar pasta" estão em
+[`governance/standards/modelo-operacional.md`](governance/standards/modelo-operacional.md),
+seção "Tipos de work item".
+
 ### Notação EARS — critérios de aceite
 
 Os critérios de aceite das histórias usam **EARS** (Easy Approach to
@@ -184,29 +232,56 @@ documentação e do Jira até a spec aqui".
 
 ## Estratégia de carregamento de contexto
 
-Para manter o consumo de tokens baixo mesmo com dezenas de aplicações e
-centenas de histórias, carregue **em camadas**, de dentro para fora — nunca
-o workspace inteiro:
+O contexto é resolvido **por grafo, a partir do ID do item — nunca por
+varredura do workspace**. O `story.yaml` é o elo: ele declara as aplicações,
+os tópicos de conhecimento e o playbook daquele trabalho, então o agente
+segue ponteiros e para.
 
-| Camada | Quando carregar | O quê |
-| ------ | ---------------- | ----- |
-| **Sempre** | toda sessão | `AGENTS.md`, `workspace.yaml` |
-| **Por aplicação** | app referenciada na história ativa | `applications/<id>/` (o(s) app(s) do `story.yaml`) |
-| **Por conhecimento** | tópicos declarados | só os itens em `knowledge:` do `story.yaml`/`epic.yaml` — **nunca** `knowledge/` inteira |
-| **Por playbook** | tipo de trabalho | `playbooks/<playbook>/PLAYBOOK.md` indicado no `story.yaml` |
-| **Por épico** | épico ativo | `design.md` e `requirements.md` do épico |
-| **Por história** | história ativa | `story.yaml`, `requirements.md`, `design.md` da história |
-| **Por task** | sub-task em foco | a sub-task no `tasks.md` + `handoff.md` |
+### O algoritmo
 
-O `story.yaml` é o **elo**: ele declara explicitamente as aplicações e os
-tópicos de conhecimento daquela história, para o agente resolver um grafo
-pequeno de dependências em vez de escanear o workspace inteiro. Veja o campo
-`knowledge:` e `applications:` no molde em
-[`work/active/PROJ-100-exemplo-epico/PROJ-101-exemplo-historia/story.yaml`](work/active/PROJ-100-exemplo-epico/PROJ-101-exemplo-historia/story.yaml).
+```
+ENTRADA: o ID do item (ex.: PROJ-101)
 
-`automation/build-index.js` gera `.context/index.json` — um manifesto
-descartável de tudo que existe (aplicações, tópicos, épicos/histórias), útil
-para automação ou para uma IA descobrir o que existe sem varrer o filesystem.
+1. SEMPRE            AGENTS.md + workspace.yaml
+2. LOCALIZAR         work/active/<EPIC>-*/<ID>-*/   (o mesmo que findStoryDir)
+                     ⛔ não achou → PARE. Não adivinhe; peça ou crie a spec.
+3. METADADOS         story.yaml do item + epic.yaml do épico pai
+4. APLICAÇÕES        para cada app em story.yaml: applications:
+                       applications/<id>/application.yaml   (sempre)
+                       + conventions.md, architecture.md, overview.md
+                       + integrations.md / deployment.md  → só se a sub-task tocar nisso
+5. CONHECIMENTO      união, sem repetir, de:
+                       story.yaml: knowledge:              (mais específico)
+                       epic.yaml: knowledge:
+                       application.yaml: relevant_knowledge:
+                     precedência em caso de conflito: história > épico > aplicação
+6. PLAYBOOK          playbooks/<story.yaml: playbook:>/PLAYBOOK.md
+7. SPEC              epic/design.md → item/requirements.md → item/design.md
+                     → item/tasks.md → item/handoff.md
+8. SUB-TASK          apenas a sub-task em foco, e os arquivos de código
+                     alcançáveis a partir dela, dentro do local_path da app
+                     que a etiqueta `app · camada` indica
+                     ⛔ sem etiqueta → PARE e pergunte. Nunca infira a app.
+9. CONFLUENCE        só se houver link em references: E a spec for insuficiente
+                     para a sub-task atual. Leia a página; escreva o essencial
+                     na spec, não a cópia.
+```
+
+### O que **não** carregar
+
+- `knowledge/` inteira — apenas os tópicos declarados no passo 5.
+- Outros itens de `work/active/`, e qualquer coisa de `work/archive/`.
+- `applications/` de apps que o item não declara.
+- Confluence sem link explícito; Jira além do item ativo e seu épico pai.
+- `.kiro/specs/` e `.context/` como fonte — são views geradas da mesma coisa.
+
+### Utilidades
+
+- `automation/start-story.js <ID>` executa os passos 2–6 e imprime o
+  resultado como briefing — é a forma mais barata de fazer isso certo.
+- `automation/build-index.js` gera `.context/index.json`, um manifesto
+  descartável de tudo que existe (aplicações, tópicos, itens), útil quando o
+  agente precisa **descobrir** o que existe sem varrer o filesystem.
 
 ---
 

@@ -42,6 +42,10 @@ fica centrado em uma única ferramenta. Este template ataca os quatro:
 | **Este (workspace)** | specs, conhecimento, playbooks | `pull` → editar → `commit`/`push` |
 | **O do app (código)** | o código real | editar arquivos, mas **NUNCA** `commit`/`push` |
 
+> **Como isso funciona no dia a dia** — fontes de verdade, fluxo da informação,
+> fluxo do dev e da IA, tipos de work item: veja o
+> [modelo operacional](governance/standards/modelo-operacional.md).
+
 Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
 
 - **Um item por vez** — uma história, ou uma task, ou uma sub-task.
@@ -105,7 +109,7 @@ Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
 | `playbooks/` | Fluxo de execução por tipo de trabalho (feature, bug, refactor...). |
 | `agents/` | Personas de IA por responsabilidade. |
 | `templates/` | Moldes de ADR, contrato de API e bug report. |
-| `governance/` | ADRs e padrões que cruzam aplicações. |
+| `governance/` | ADRs e padrões que cruzam aplicações — incluindo o [modelo operacional](governance/standards/modelo-operacional.md), que define como o workspace é usado no dia a dia. |
 | `automation/` | `start-story.js`/`finish-story.js` (uso diário) + scripts que criam épicos/histórias, arquivam, sincronizam e validam. |
 | `.kiro/specs/` | **View gerada** — nunca edite diretamente; edite em `work/active/`. Sincroniza sozinha via git hook. |
 | `.github/copilot-instructions.md` / `.cursor/rules/` | Adapters finos — apontam para o `AGENTS.md`. |

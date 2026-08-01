@@ -10,6 +10,11 @@ story: PROJ-101
 title: <título da história>
 status_source: jira        # atribuição/status/sprint reais vivem no Jira
 
+# Tipo do work item. Determina o playbook padrão e o formato esperado do
+# requirements.md. Valores em workspace.yaml: work_item_types.
+# Ver governance/standards/modelo-operacional.md, "Tipos de work item".
+type: story                # story | task | bug | spike | improvement | technical-debt
+
 # Aplicações que esta história toca — ids de applications/<id>/.
 applications:
   - id: example-app          # troque pelos ids reais desta história
