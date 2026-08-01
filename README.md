@@ -56,7 +56,7 @@ três com quatro princípios:
 │   ├── settings/
 │   │   └── mcp.json                   # servidores MCP do workspace (molde, desligado)
 │   └── specs/
-│       └── exemplo-epico/             # spec de exemplo (molde)
+│       └── PROJ-101-exemplo-historia/ # spec de um work item (molde)
 │           ├── requirements.md        # notação EARS
 │           ├── design.md
 │           └── tasks.md
@@ -76,7 +76,7 @@ três com quatro princípios:
 | Arquivo / pasta                     | Papel |
 | ----------------------------------- | ----- |
 | `AGENTS.md`                         | **A fonte de verdade.** Stack, arquitetura, convenções, e as regras de spec e handoff. Comece por aqui. |
-| `.kiro/specs/<epico>/`              | Uma spec por épico: `requirements.md` (o quê/por quê, em EARS), `design.md` (como) e `tasks.md` (passos). |
+| `.kiro/specs/<ID>-<slug>/`          | Uma spec por **work item**: `requirements.md` (o quê/por quê, em EARS), `design.md` (como) e `tasks.md` (as sub-tasks). |
 | `.ai/skills/<skill>/SKILL.md`       | Procedimentos reutilizáveis que qualquer agente pode carregar sob demanda. |
 | `.ai/HANDOFF.md`                     | O bastão de revezamento entre ferramentas/sessões (veja abaixo). |
 | `.ai/prompts/`                       | Prompts recorrentes do projeto, para reúso literal. |
@@ -96,8 +96,9 @@ três com quatro princípios:
    GitHub) ou clone e reinicie o histórico.
 2. **Preencha o `AGENTS.md`.** Troque os placeholders (`<...>`) pela realidade do
    seu projeto: nome, stack, comandos, convenções.
-3. **Use a spec de exemplo como molde** em `.kiro/specs/exemplo-epico/` para
-   criar a spec do seu primeiro épico de verdade.
+3. **Peça a primeira spec de verdade:** *"cria a spec da `<ID>`"*. O molde vivo
+   está em `.kiro/specs/PROJ-101-exemplo-historia/` e o procedimento em
+   [`.kiro/steering/criar-spec.md`](.kiro/steering/criar-spec.md).
 4. **Escreva suas skills** em `.ai/skills/` conforme os procedimentos do time
    forem se repetindo.
 5. **Aponte seu agente para o repositório.** A maioria lê o `AGENTS.md`
@@ -105,54 +106,55 @@ três com quatro princípios:
 
 ---
 
-## Do épico à sub-task — o que configurar em cada nível
+## Uma spec por work item — e por que não por épico
 
-O **repositório é o global**: nele cabem vários épicos. Pensando na hierarquia de
-um rastreador de issues (ex.: Jira → **Épico → História / Task → Sub-task**), cada
-nível de demanda tem um lugar próprio, para que nada se duplique e cada coisa
-tenha uma fonte de verdade.
+O **repositório é o global**; dentro dele, cada **work item** do rastreador que
+for implementado aqui vira uma spec.
 
 ```
-REPOSITÓRIO  ── global · vale para TODOS os épicos
-│   AGENTS.md · .ai/skills · .ai/prompts · .kiro/steering · .kiro/hooks · .kiro/powers · .github/instructions
-│   (arquitetura, convenções e skills do projeto inteiro)
+REPOSITÓRIO  ── global · vale para TODOS os work items
+│   AGENTS.md · .ai/skills · .kiro/steering · .kiro/hooks · .github/instructions
+│   (arquitetura, mapa de módulos, comandos, convenções)
 │
-├── ÉPICO = uma spec  →  .kiro/specs/PROJ-42-<epico>/
-│   │   design.md ........... contexto técnico geral do épico (compartilhado)
-│   │   requirements.md ..... visão do épico + todas as histórias
+├── .kiro/specs/PROJ-101-<slug>/     ← uma STORY
+│   │   requirements.md ..... a história + critérios de aceite (EARS)
+│   │   design.md ........... decisões técnicas (curto se não houver decisão)
+│   │   tasks.md ............ as sub-tasks, com o ID do rastreador
 │   │
-│   ├── HISTÓRIA (PROJ-101)  →  seção em requirements.md + grupo em tasks.md
-│   │   │   critérios de aceite em EARS  = o que você vai implementar
-│   │   │
-│   │   ├── TASK (PROJ-105) ........ item em tasks.md
-│   │   │   ├── sub-task .......... checklist aninhado
-│   │   │   └── sub-task
-│   │   └── TASK (PROJ-106)
-│   │
-│   └── HISTÓRIA (PROJ-102)  →  ...
+│   └── implementada num branch → PR com spec + código juntos
 │
-└── ÉPICO = outra spec  →  .kiro/specs/PROJ-77-<epico>/
+├── .kiro/specs/PROJ-102-<slug>/     ← outra story, outro branch, outro PR
+└── .kiro/specs/BUG-77-<slug>/       ← bug grande, mesma forma
 ```
 
-O detalhamento normativo de cada nível — a tabela de onde cada coisa é
-configurada, o que fazer com uma task técnica sem história e a regra de nunca
-copiar status do rastreador para os `.md` — vive na seção **"Níveis de
-demanda"** do [`AGENTS.md`](AGENTS.md), que é o que os agentes leem. Aqui fica
-só o mapa visual; mantenha a regra em um lugar só.
+**Por que não uma spec por épico?** Porque duas pessoas em stories diferentes do
+mesmo épico editariam o mesmo `tasks.md`, em branches diferentes — conflito de
+merge garantido a cada PR. Com uma spec por item, cada branch tem a sua pasta e
+ninguém disputa arquivo.
+
+**E o épico, quem costura?** O rastreador — é literalmente o que ele faz. Um
+épico que atravessa backend e frontend gera **uma spec em cada repositório**,
+cada uma com a sua fatia, ligadas pelo ID do épico. O contexto compartilhado
+(regra de negócio, contrato acordado) vive na documentação de origem, linkada no
+`requirements.md` de cada lado.
+
+As regras normativas — permissões, critério de conclusão, contratos entre
+aplicações — vivem no [`AGENTS.md`](AGENTS.md), que é o que os agentes leem.
+Aqui fica só o mapa visual.
 
 ---
 
 ## Uma spec, várias ferramentas
 
 Uma dúvida natural: *"se eu usar Kiro e Copilot no mesmo projeto, vou ter que
-mapear o épico duas vezes?"* **Não.** O épico é escrito **uma vez só**, em
-`.kiro/specs/<PROJ-XX-epico>/` — e como spec é markdown puro, qualquer agente
-lê. O que muda entre ferramentas é apenas *como cada uma chega até ela*:
+mapear a demanda duas vezes?"* **Não.** A spec é escrita **uma vez só**, em
+`.kiro/specs/<ID>-<slug>/` — e como spec é markdown puro, qualquer agente lê. O
+que muda entre ferramentas é apenas *como cada uma chega até ela*:
 
 | Ferramenta      | Como encontra a spec |
 | --------------- | -------------------- |
 | **Kiro**        | Nativamente — reconhece `.kiro/specs/` e oferece o fluxo de specs dele (executar tasks, marcar checkboxes) em cima *desses mesmos arquivos*. |
-| **Copilot**     | Via `AGENTS.md` (VS Code) ou [`.github/copilot-instructions.md`](.github/copilot-instructions.md), que mandam ler a spec do épico antes de codar. |
+| **Copilot**     | Via `AGENTS.md` (VS Code) ou [`.github/copilot-instructions.md`](.github/copilot-instructions.md), que mandam ler a spec do item antes de codar. |
 | **Claude Code** | Lê o `AGENTS.md` nativamente — mesmo caminho, zero configuração extra. |
 
 **Por que a pasta canônica é a do Kiro?** Porque markdown qualquer agente lê,
@@ -172,10 +174,11 @@ AGENTS.md                            ← as regras, escritas UMA vez
 └── (Claude Code lê o AGENTS.md direto — não precisa de ponteiro)
 ```
 
-Na prática, o ciclo de um épico novo fica assim:
+Na prática, o ciclo de uma story nova fica assim:
 
-1. Chega o épico `PROJ-42` no rastreador → você cria
-   `.kiro/specs/PROJ-42-<epico>/` (uma vez).
+1. Você pega `PROJ-101` no rastreador e pede: *"cria a spec da PROJ-101"* → o
+   agente busca o card, segue para a documentação do épico e gera
+   `.kiro/specs/PROJ-101-<slug>/`.
 2. Abre no **Kiro** → ele enxerga a spec e trabalha nela nativamente.
 3. Acabou o limite de uso? Abre o **Copilot** → ele lê `AGENTS.md` +
    `HANDOFF.md` e continua **nos mesmos arquivos**, marcando as mesmas tasks.
@@ -244,6 +247,6 @@ Os requisitos usam **EARS** (Easy Approach to Requirements Syntax), que torna
 critérios de aceite testáveis e sem ambiguidade. A tabela de padrões vive na
 seção **"Notação EARS"** do [`AGENTS.md`](AGENTS.md) — a fonte que os agentes
 leem. Veja o molde preenchível em
-[`.kiro/specs/exemplo-epico/requirements.md`](.kiro/specs/exemplo-epico/requirements.md).
+[`.kiro/specs/PROJ-101-exemplo-historia/requirements.md`](.kiro/specs/PROJ-101-exemplo-historia/requirements.md).
 
 ---

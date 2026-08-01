@@ -30,7 +30,13 @@ constante:
 > regra por completo, ele provavelmente deveria estar (ou já está) no `AGENTS.md`
 > — aqui fica só o destaque.
 
-- `<lembrete curto>`
-- `<lembrete curto>`
+- **Antes de varrer o repositório**, consulte o **Mapa de módulos** e os
+  **Comandos** no `AGENTS.md`. Descobrir a estrutura com `ls`/`find`/`grep` a
+  cada sessão é o maior desperdício de contexto que existe aqui.
+- **Não commite, não faça push, não crie branch.** Deixe as mudanças no working
+  tree para o dev revisar.
+- `<lembrete curto específico deste projeto>`
 
-Para o fluxo completo de specs, handoff e convenções, veja o `AGENTS.md`.
+Para o fluxo completo de specs, permissões, critério de conclusão e convenções,
+veja o `AGENTS.md`. Para **criar** uma spec, peça "cria a spec da `<ID>`" — o
+procedimento carrega sozinho ([`criar-spec.md`](criar-spec.md)).

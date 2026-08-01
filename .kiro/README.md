@@ -7,8 +7,8 @@
 
 | Pasta / arquivo      | O que o Kiro faz com ela | Molde |
 | -------------------- | ------------------------ | ----- |
-| `specs/`             | Fluxo nativo de specs: reconhece `requirements.md` / `design.md` / `tasks.md`, executa tasks e marca checkboxes. É a **cópia canônica** das specs — os outros agentes leem os mesmos arquivos via `AGENTS.md`. | [`specs/exemplo-epico/`](specs/exemplo-epico/) |
-| `steering/`          | Orientações carregadas no contexto do agente. O frontmatter `inclusion` controla **quando**: `always` (sempre), `fileMatch` (só ao mexer em arquivos do glob) ou `manual` (só quando citado com `#nome` no chat). | [`steering/stack.md`](steering/stack.md), [`steering/exemplo-por-arquivo.md`](steering/exemplo-por-arquivo.md), [`steering/exemplo-manual.md`](steering/exemplo-manual.md) |
+| `specs/`             | Fluxo nativo de specs: reconhece `requirements.md` / `design.md` / `tasks.md`, executa tasks e marca checkboxes. **Uma pasta por work item** (`<ID>-<slug>`), não por épico. É a cópia canônica — os outros agentes leem os mesmos arquivos via `AGENTS.md`. | [`specs/PROJ-101-exemplo-historia/`](specs/PROJ-101-exemplo-historia/) |
+| `steering/`          | Orientações carregadas no contexto do agente. O frontmatter `inclusion` controla **quando**: `always` (sempre), `fileMatch` (só ao mexer em arquivos do glob), `manual` (só quando citado com `#nome`) ou `auto` (entra sozinho quando o pedido casa com a `description`). | [`steering/stack.md`](steering/stack.md), [`steering/exemplo-por-arquivo.md`](steering/exemplo-por-arquivo.md), [`steering/exemplo-manual.md`](steering/exemplo-manual.md), [`steering/criar-spec.md`](steering/criar-spec.md) |
 | `hooks/`             | **Agent hooks**: automações disparadas por eventos (salvar arquivo, antes/depois de uma ferramenta, fim do turno, task de spec). Arquivos JSON — como JSON não aceita comentários, a explicação vive no [`hooks/README.md`](hooks/README.md). | [`hooks/exemplo-hook-agente.json`](hooks/exemplo-hook-agente.json), [`hooks/exemplo-hook-comando.json`](hooks/exemplo-hook-comando.json) |
 | `powers/`            | **Powers**: pacotes instaláveis de capacidade (onboarding + steering sob demanda + servidores MCP). O Kiro **não** carrega esta pasta sozinho — versione o power aqui e instale via *Powers panel → Add Custom Power*. | [`powers/exemplo-power/`](powers/exemplo-power/) |
 | `settings/mcp.json`  | Servidores **MCP** disponíveis para o Kiro neste workspace (há também um global em `~/.kiro/settings/mcp.json`; o do workspace tem precedência). Molde comentado abaixo. | [`settings/mcp.json`](settings/mcp.json) |
@@ -18,7 +18,10 @@
 ## Regras de convivência com o resto do template
 
 1. **Steering aponta, não copia.** Qualquer regra completa pertence ao
-   `AGENTS.md`; steering guarda só o lembrete e o gatilho de inclusão.
+   `AGENTS.md`; steering guarda só o lembrete e o gatilho de inclusão. A
+   exceção é o **procedimento** que só é usado de vez em quando (ex.:
+   [`criar-spec.md`](steering/criar-spec.md)): ele mora em steering justamente
+   para **não** ocupar contexto nas sessões de implementação.
 2. **Cuidado com o "Generate Steering Docs".** O Kiro oferece gerar
    `product.md`, `tech.md` e `structure.md` automaticamente — nesse projeto isso
    duplicaria o `AGENTS.md`. Se gerar, reduza-os a ponteiros (como o
