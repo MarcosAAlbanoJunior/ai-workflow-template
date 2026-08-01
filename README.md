@@ -142,6 +142,10 @@ As regras normativas — permissões, critério de conclusão, contratos entre
 aplicações — vivem no [`AGENTS.md`](AGENTS.md), que é o que os agentes leem.
 Aqui fica só o mapa visual.
 
+> **Por que este modelo e não outro?** O raciocínio completo, com as evidências
+> da documentação do Kiro e as alternativas descartadas, está em
+> [`POR-QUE-ESTE-MODELO.md`](POR-QUE-ESTE-MODELO.md).
+
 ---
 
 ## Uma spec, várias ferramentas
