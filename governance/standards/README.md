@@ -13,6 +13,8 @@
 ## Padrões existentes
 
 - [`modelo-operacional.md`](modelo-operacional.md) — **como o workspace é
-  usado no dia a dia**: fontes de verdade, fluxo oficial da informação, fluxo
-  operacional da IA e do desenvolvedor, e tipos de work item. Decidido em
-  [ADR-0002](../decisions/ADR-0002-modelo-operacional.md).
+  usado no dia a dia**: fontes de verdade, fluxo da informação, fluxos da IA e
+  do desenvolvedor, ownership do conhecimento, contratos entre aplicações e
+  critério de conclusão. Decidido em
+  [ADR-0002](../decisions/ADR-0002-modelo-operacional.md) e
+  [ADR-0003](../decisions/ADR-0003-enxugamento-e-mapa-fisico.md).

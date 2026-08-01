@@ -27,5 +27,3 @@ references:
 # Sem lista de histórias aqui de propósito: a estrutura de pastas (subpastas
 # deste épico com story.yaml) já É o índice. Uma lista manual paralela
 # divergiria da realidade assim que alguém esquecesse de atualizá-la.
-# `node automation/build-index.js` deriva a lista das pastas quando precisar
-# dela em formato de máquina.

@@ -10,12 +10,15 @@
 
 **A fonte de verdade é o [`AGENTS.md`](../AGENTS.md) na raiz.** Leia-o antes de
 qualquer implementação: lá estão as regras do **modo workspace** (dois
-repositórios), a estratégia de contexto, o trabalho ativo em
+repositórios), as permissões, a estratégia de contexto, o trabalho ativo em
 [`work/active/`](../work/active/), os [playbooks](../playbooks/) e o handoff
-**por história** (o `handoff.md` dentro da pasta de cada história).
+**por work item** (o `handoff.md` dentro da pasta de cada item).
 
 > Liste no máximo dois ou três lembretes curtos, específicos do Copilot. Se um
 > lembrete explicar uma regra por completo, ele pertence ao `AGENTS.md`.
 
 - **Nunca** commite nem faça push no repositório de **código** (o do app) — só
   neste repo de specs. Detalhe na seção *Modo workspace* do `AGENTS.md`.
+- Comece a sessão por `node automation/start-story.js <ID>` e leia o
+  `.context/resolved-context.yaml` que ele gera — evita reabrir Jira/Confluence
+  e redescobrir a estrutura do repositório de código.

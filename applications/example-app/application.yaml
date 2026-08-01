@@ -9,17 +9,44 @@ name: <Nome legível da aplicação>
 layer: back                     # front | back | fullstack | mobile | infra
 description: <uma ou duas frases sobre o que a aplicação faz>
 
+# Data em que alguém confirmou pela última vez que os .md desta pasta ainda
+# descrevem a realidade. `start-story.js` avisa quando passa de 90 dias E você
+# está prestes a trabalhar aqui — é o mecanismo que impede a doc de apodrecer
+# em silêncio. Atualize ao revisar (formato: YYYY-MM-DD).
+last_verified: <YYYY-MM-DD>
+
 repository:
   url: <git url do repositório de código>
   default_branch: main
   # Caminho local ONDE VOCÊ clona este repo nesta máquina (ex.: D:/repos/
   # example-app). Não é só conveniência: a IA NÃO tem acesso remoto a Git —
-  # sem o repo clonado e aberto localmente (workspace multi-root), ela não
-  # consegue ler nem escrever código deste app, mesmo sabendo a `url` acima.
-  # Se preenchido, `automation/start-story.js` também atualiza este repo
-  # junto do workspace ao iniciar uma história. Deixe vazio só se você não usa
-  # sempre o mesmo caminho nesta máquina.
-  local_path: <opcional>
+  # sem o repo clonado e aberto localmente, ela não consegue ler nem escrever
+  # código deste app, mesmo sabendo a `url` acima. Se preenchido,
+  # `automation/start-story.js` também atualiza este repo ao iniciar o trabalho.
+  local_path: <ex.: D:/repos/example-app>
+
+# MAPA FÍSICO DO CÓDIGO — o item de maior impacto deste arquivo.
+# Sem ele a IA redescobre a estrutura do repositório (ls/find/grep) a cada
+# sessão, o que custa muito mais contexto do que qualquer consulta ao Jira.
+#
+# Regra para não virar inventário morto: liste SÓ o que alguém teria que
+# procurar. Se o caminho é óbvio (`src/`), não entra. ~15 linhas é o teto.
+# Caminho errado falha alto e na hora — corrija quando notar.
+code_map:
+  entrypoint: <ex.: src/main/java/com/acme/example/ExampleApplication.java>
+  modules:                        # troque os nomes pelos módulos reais do app
+    api: <ex.: src/main/java/com/acme/example/api>
+    domain: <ex.: src/main/java/com/acme/example/domain>
+    infra: <ex.: src/main/java/com/acme/example/infra>
+  tests: <ex.: src/test/java>
+  migrations: <ex.: src/main/resources/db/migration>
+
+# Como se constrói, testa e verifica esta aplicação. Impede a IA de descobrir
+# por tentativa e erro — na prática, a parte mais usada deste arquivo.
+commands:
+  build: <ex.: ./mvnw -q package>
+  test: <ex.: ./mvnw -q test>
+  lint: <ex.: ./mvnw -q spotless:check>
 
 stack:
   language: <ex.: Java 21>

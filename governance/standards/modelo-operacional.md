@@ -67,7 +67,7 @@ Para cada fonte, existe uma coisa que ela **nunca** deve conter:
 | `work/**/requirements.md` | O PRD/ERD/EDD copiado — destile e linke em `references:` |
 | `applications/<id>/` | Conteúdo específico de uma história — isso é temporário, mora em `work/` |
 | `knowledge/` | Qualquer coisa específica de uma aplicação — isso é `applications/<id>/` |
-| `.kiro/`, `.github/`, `.cursor/`, `.context/` | Conteúdo canônico — são views/adapters, todos regeneráveis |
+| `.kiro/`, `.github/`, `.context/` | Conteúdo canônico — são views/adapters, todos regeneráveis |
 | Confluence | Detalhe de implementação que só faz sentido no código |
 | Jira | Especificação longa — a descrição do ticket aponta para a spec, não a substitui |
 
@@ -215,46 +215,26 @@ Portanto, a decisão é a versão mínima do conceito de Work Item:
 
 Registrado em [ADR-0002](../decisions/ADR-0002-modelo-operacional.md).
 
-### 5.2 Quando um item merece uma pasta em `work/active/`
+### 5.2 Nem todo item merece uma pasta
 
-Este é o filtro que mantém `work/active/` pequeno e o fluxo leve. **Crie a
-pasta se pelo menos uma for verdadeira:**
+O filtro que mantém `work/active/` pequeno: um item só ganha pasta se levar
+mais de uma sessão, tocar mais de uma aplicação, precisar de critérios que não
+cabem no ticket, registrar uma decisão de design, ou precisar de handoff.
+Senão, trabalhe direto do ticket do Jira com o playbook do tipo — um bug de uma
+linha não precisa de cinco arquivos de spec.
 
-- leva mais de uma sessão de trabalho;
-- toca mais de uma aplicação;
-- precisa de critérios de aceite testáveis que não cabem na descrição do Jira;
-- envolve uma decisão de design que alguém vai querer entender depois;
-- vai passar por mais de uma pessoa ou ferramenta (precisa de `handoff.md`).
+**A tabela de tipos, o critério completo e o passo a passo de criação vivem em
+[`work/README.md`](../../work/README.md)** — é conteúdo da Etapa 1, usado ao
+criar specs, e por isso fica fora do caminho quente.
 
-**Senão, não crie.** Trabalhe direto do ticket do Jira, seguindo o playbook do
-tipo. Um bug de uma linha não precisa de cinco arquivos de spec.
+### 5.3 Um item avulso é um item, não uma exceção
 
-**Sub-task nunca vira pasta** — é uma linha no `tasks.md` do item pai.
-
-### 5.3 Os tipos e o que cada um exige
-
-| `type:` | Vira pasta? | Playbook padrão | `requirements.md` contém | Item no Jira |
-| ------- | ----------- | --------------- | ------------------------ | ------------ |
-| `epic` | Sim — a pasta do épico | — (é contêiner) | Contexto + índice das histórias | Epic |
-| `story` | Sim | `implement-feature` | Critérios de aceite em **EARS** (obrigatório) | Story |
-| `task` | Sim, irmã das histórias | `implement-feature` ou `refactor` | Objetivo + como verificar (EARS opcional) | Task |
-| `subtask` | **Nunca** | herda do item pai | — (é linha no `tasks.md`) | Sub-task |
-| `bug` | Só se passar do limiar (§5.2) | `bug-fix` | Reprodução + comportamento esperado (use o padrão EARS `SE... ENTÃO...`) | Bug |
-| `spike` | Sim — **o documento é a entrega** | — (ver nota) | A pergunta + o timebox + o critério de encerramento | Spike / Task |
-| `improvement` | Como `story` ou `bug`, conforme o tamanho | `implement-feature` | EARS do novo comportamento | Story / Improvement |
-| `technical-debt` | Como `task` | `refactor` | O comportamento que **deve permanecer idêntico** | Task |
-
-Notas:
-
-- **`spike`** é o único tipo cuja entrega não é código: o resultado vai no
-  `design.md` do item e, se for durável, é promovido para `knowledge/` ou vira
-  um ADR ao fechar. Ele não tem `tasks.md` de implementação — tem um timebox.
-  Um `playbooks/investigation/` vale a pena **quando o time fizer o terceiro
-  spike**, não antes.
-- **`technical-debt` e `refactor`** compartilham playbook porque a diferença é
-  de origem (dívida planejada vs. limpeza oportunista), não de execução.
-- Se um tipo novo aparecer e couber em um playbook existente, ele é só um novo
-  valor de `type:`. Se exigir um fluxo diferente, aí sim nasce um playbook.
+Bug, spike e dívida técnica frequentemente não pertencem a épico nenhum. Eles
+vivem direto em `work/active/<ITEM>-<slug>/`, irmãos dos épicos. **Não existe
+`work/active/standalone/`**: uma pasta com `epic.yaml` é um épico, uma pasta
+com `story.yaml` é um item, e a distinção é feita pela presença do arquivo.
+Separar por diretório criaria uma decisão a tomar ("onde isto vai?") em troca
+de nenhuma informação nova.
 
 ---
 
@@ -302,6 +282,41 @@ esses ponteiros e para. Ele nunca escaneia `knowledge/` inteira, nunca lê
 outros itens de `work/active/`, e nunca abre o Confluence sem um link
 explícito em `references:`.
 
+### 7.1 Índice e cache são coisas diferentes
+
+Existem **dois objetos**, e confundi-los é o erro que estraga o modelo:
+
+| | **O workspace** | **`.context/resolved-context.yaml`** |
+| --- | --- | --- |
+| O que é | **Índice operacional** | **Cache** |
+| Origem | Escrito por humanos | Derivado do índice |
+| Versionado | Sim | Não (`.gitignore`) |
+| Se sumir | Você perdeu trabalho | Roda o script de novo |
+
+Chamar o cache de "índice operacional" seria confortável e perigoso: convida a
+commitá-lo e, um dia, a implementar contra um contexto de três semanas atrás.
+
+A invalidação não é resolvida com TTL nem hash, e sim **por construção**:
+`start-story.js` **sempre regenera** o arquivo, e a regra para os agentes é
+*nunca leia um `resolved-context.yaml` que você não acabou de gerar*. Um
+invariante em uma linha, sem mecanismo para manter.
+
+### 7.2 O mapa físico do código
+
+O maior custo por sessão não é ler specs — é **redescobrir onde o código
+mora** (`ls`/`find`/`grep` a cada sessão). Por isso
+`applications/<id>/application.yaml` carrega `code_map:` (entrypoint, módulos,
+testes, migrations) e `commands:` (build, test, lint).
+
+Duas regras para não virar inventário morto:
+
+1. **Só o que alguém teria que procurar.** Se o caminho é óbvio, não entra.
+   ~15 linhas por aplicação é o teto.
+2. **Caminho errado falha alto e na hora** — a IA não acha a pasta e o dev
+   corrige em segundos. É o oposto da prosa, que apodrece em silêncio; por
+   isso este é o raro caso em que mais informação estruturada *reduz* o risco
+   de desatualização.
+
 ---
 
 ## 8. Permissões da IA
@@ -322,7 +337,97 @@ Os três limites que resumem o resto:
 
 ---
 
-## 9. Recomendações finais
+## 9. Ownership do conhecimento
+
+Documentação apodrece quando **atualizá-la é uma tarefa separada**. Nomear um
+dono por pasta não resolve: com 6 pessoas, o dono nominal não tem como saber
+que a doc ficou errada. A única correção confiável é acoplar a atualização ao
+trabalho que revelou o apodrecimento. Três mecanismos, nenhum deles uma reunião:
+
+| Artefato | Dono | Gatilho de atualização |
+| -------- | ---- | ---------------------- |
+| `applications/<id>/` | Quem mexeu no app **naquela sessão** | `finish-story.js` e a regra "a spec é o contrato". Se a implementação contradisse a doc, corrija na mesma sessão. |
+| `applications/<id>/application.yaml` | idem | Campo **`last_verified:`**. `start-story.js` avisa quando passa de **90 dias** *e* você está prestes a trabalhar naquele app — cobra só de quem tem o contexto na cabeça, no momento em que ele está na cabeça. |
+| `knowledge/<tópico>` | Quem escreveu | Nasce na **3ª repetição** (a mesma explicação dada a uma IA pela terceira vez). **Morre** se nenhum `story.yaml` o referenciar por 6 meses — um `grep` responde, e a limpeza acontece no `archive-epic`. |
+| `playbooks/` | O time | Muda quando alguém percebe que um passo é sistematicamente ignorado. Isso é sinal, não falha. |
+| `governance/decisions/` | — | ADR é imutável: manutenção zero por construção. |
+
+Conhecimento não referenciado não é conhecimento — é entulho com aparência de
+valor. A regra de morte importa tanto quanto a de nascimento.
+
+---
+
+## 10. Versionamento do conhecimento — não faça snapshot
+
+Uma story escrita em março e implementada em agosto deve usar a arquitetura de
+**agosto**. Preservar um snapshot de março preservaria a decisão errada com
+fidelidade: você estaria escrevendo, deliberadamente, código desatualizado no
+dia do merge.
+
+Além disso, **o snapshot já existe e é grátis**: spec e doc do app vivem no
+mesmo repositório Git. "O que o `architecture.md` dizia quando esta story
+nasceu?" é `git show <sha>:applications/<id>/architecture.md`. Qualquer
+mecanismo de pinning seria reimplementar Git, pior.
+
+O risco que a pergunta detecta é real, mas tem outro nome: **uma story parada
+seis meses em `work/active/` não é problema de versionamento, é problema de
+WIP.** A correção é uma regra de backlog — item que não se move em duas sprints
+volta para o Jira e sai de `active/` — não um mecanismo de versão.
+
+Sobre versão de framework: a versão real vive em `application.yaml: stack:`,
+um lugar só, atualizado no upgrade. `knowledge/frameworks/<x>` descreve **como
+o time usa**, não a versão. Se o upgrade muda o modo de usar, isso é uma
+edição — não uma bifurcação de versões.
+
+---
+
+## 11. Contratos entre aplicações
+
+**Um contrato é código, não documentação.** A verdade de um contrato REST é o
+OpenAPI que a aplicação produtora serve; a de um evento é o schema no registry
+ou a classe no repo do produtor. Uma cópia no workspace vira uma terceira
+versão — e, pior, dentro de uma pasta que vai para `work/archive/` quando o
+épico fecha. Contrato arquivado é contrato mentiroso.
+
+| Camada | O que guarda | Onde |
+| ------ | ------------ | ---- |
+| **Verdade** | O contrato em si (OpenAPI, schema, DTO) | **Repositório da aplicação produtora**, versionado com o código que o implementa |
+| **Mapa** | Quais contratos este app produz/consome e onde ficam | `applications/<id>/integrations.md` |
+| **Acordo** | O *delta* que este épico introduz + a ordem de implantação | `design.md` do **épico** |
+
+O artefato que faltava não é o contrato inteiro: é o **acordo**. No
+refinamento, back e front combinam o shape do payload antes de existir código.
+Isso vira uma seção curta no `design.md` do épico, explicitamente marcada como
+*acordo, superado pelo contrato real assim que o produtor implementar*. Um
+lugar, com validade declarada. Para o formato, há
+[`templates/api-contract.md`](../../templates/api-contract.md).
+
+**Dependência entre itens** (o front não termina antes do endpoint existir) o
+Jira já modela com `blocks`/`is blocked by` — não reimplemente. No `tasks.md`,
+se importar, cabe em quatro palavras: `(depende de ABC-998)`.
+
+---
+
+## 12. Critério de conclusão
+
+O erro comum é tratar "encerrar a sessão" e "concluir o item" como a mesma
+coisa — é o que trava o dev de backend quando o de frontend ainda tem
+sub-tasks abertas. São **três níveis**:
+
+| Nível | Está pronto quando... | Quem valida |
+| ----- | --------------------- | ----------- |
+| **Sub-task** | Código implementado · teste cobrindo o critério · convenções do app respeitadas · linha marcada `- [x]` no `tasks.md` | A IA, no ato |
+| **Sessão** | `handoff.md` atualizado (Feito · Decisões · Próximos passos · Arquivos tocados) · spec ≡ realidade · workspace commitado e pushado | `finish-story.js` — **e é só isto que ele valida** |
+| **Work item (DoD)** | Todas as sub-tasks marcadas · suíte de testes passando · doc do app atualizada se a arquitetura mudou · PR aberto com os critérios de aceite atendidos · ticket movido no Jira | O dev, no PR |
+
+**A fronteira: o DoD do workspace termina no PR.** Deploy e homologação ficam
+de fora — não estão sob controle do dev nem da IA, e incluí-los tornaria o
+critério inatingível dentro do fluxo, o que na prática faz o time ignorar o
+critério inteiro. Depois do PR, quem governa é o Jira.
+
+---
+
+## 13. Recomendações finais
 
 Sete recomendações para o modelo se manter simples e agradável no dia a dia,
 em ordem de impacto:
@@ -332,20 +437,23 @@ em ordem de impacto:
    pull, sem briefing, sem handoff, sem validação. Um comando para abrir, um
    para fechar — e nada de `git` manual no workspace.
 
-2. **Preencha `local_path` em todo `application.yaml`, na primeira semana.**
-   É o item de configuração de maior alavancagem do workspace: sem ele não há
-   pull automático do app nem — mais importante — acesso da IA ao código.
-   Se os devs clonam em caminhos diferentes, padronize a raiz de clones do
-   time (ex.: `D:/repos/<app>`) em vez de deixar o campo vazio.
+2. **Preencha `local_path`, `code_map` e `commands` em todo
+   `application.yaml`, na primeira semana.** É a configuração de maior
+   alavancagem do workspace: sem `local_path` a IA não alcança o código; sem
+   `code_map`/`commands` ela redescobre a estrutura e o jeito de rodar os
+   testes a cada sessão. Se os devs clonam em caminhos diferentes, padronize a
+   raiz de clones do time (ex.: `D:/repos/<app>`) em vez de deixar vazio.
 
-3. **Deixe `work/active/` pequeno de propósito.** Aplique o limiar de §5.2 e
-   arquive épicos assim que fecharem. `active/` é o hot path: tudo que está
-   ali é escaneado, sincronizado para o Kiro e considerado "em jogo".
+3. **Deixe `work/active/` pequeno de propósito.** Aplique o limiar de §5.2,
+   arquive épicos assim que fecharem, e devolva ao Jira o item que não se move
+   há duas sprints. `active/` é o hot path: tudo ali é escaneado, sincronizado
+   para o Kiro e considerado "em jogo".
 
 4. **Só existe uma tarefa recorrente de curadoria: o fechamento do épico.**
    Não crie ritual de revisão de `knowledge/`, nem auditoria de specs, nem
-   relatório. Para 5 devs, o `archive-epic.js` responder honestamente "o que
-   aprendemos que se repete?" é curadoria suficiente.
+   relatório. Para 6 devs, o `archive-epic.js` responder honestamente "o que
+   aprendemos que se repete?" é curadoria suficiente — junto com os gatilhos
+   de §9, que não exigem agenda.
 
 5. **Escreva `knowledge/` sob demanda, na terceira repetição.** Um tópico
    nasce quando a mesma explicação foi dada a uma IA pela terceira vez — não

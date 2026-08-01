@@ -1,26 +1,28 @@
-# Handoff — `<PROJ-YY · título da história>`
+# Handoff — `<PROJ-101 · título do item>`
 
-> Bastão de revezamento **desta história** — para trocar de ferramenta/sessão
-> sem perder contexto (ex.: acabou o limite do Kiro, você continua no Copilot).
+> Bastão de revezamento **deste item**: leia ao iniciar a sessão, atualize ao
+> encerrar um bloco. Curto e atual — não é changelog.
 >
-> Fica **dentro da pasta da história** de propósito: assim ele viaja junto com
-> o trabalho e **não conflita** com o handoff de outras histórias que outros
-> devs estejam tocando ao mesmo tempo.
->
-> Leia ao **iniciar** a sessão nesta história; **atualize** ao encerrar um
-> bloco (ou antes de um limite de tokens). Sempre as três seções. Como o repo é
-> compartilhado, faça `pull` antes e `push` depois de atualizar.
+> Com duas pessoas no mesmo item, **uma seção `##` por aplicação** (abaixo).
+> Seções diferentes fazem merge limpo.
 
-**Última atualização:** `<data — sessão / ferramenta>`
+## `<example-app>` — última atualização: `<data — sessão / ferramenta>`
 
-## Feito
+### Feito
 
 - `<o que ficou pronto nesta sessão>`
 
-## Decisões
+### Decisões
 
 - `<decisão>` — **Por quê:** `<razão>`
 
-## Próximos passos
+### Arquivos tocados
+
+- `<caminho/no/repo/do/app>` — `<o que mudou ali>`
+
+> Esta seção existe para a próxima sessão abrir 3 arquivos em vez de explorar
+> o repositório inteiro. É a economia de contexto mais barata do workspace.
+
+### Próximos passos
 
 1. `<próxima ação concreta, pronta para retomar>`

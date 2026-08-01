@@ -28,8 +28,8 @@ fica centrado em uma única ferramenta. Este template ataca os quatro:
    aplicação (`applications/`, `knowledge/`) mudam devagar e são reutilizados;
    o trabalho em andamento (`work/`) tem ciclo de vida próprio.
 3. **Ferramentas são consumidoras, não donas.** Nenhum conteúdo canônico mora
-   dentro de uma pasta de ferramenta — cada uma (`​.kiro/`, `.github/`,
-   `.cursor/`) é um **adapter fino** que aponta para o conteúdo.
+   dentro de uma pasta de ferramenta — cada uma (`​.kiro/`, `.github/`) é um
+   **adapter fino** que aponta para o conteúdo.
 4. **Handoff explícito.** Quando o trabalho passa de uma ferramenta (ou
    sessão) para outra, o estado é entregue por escrito — nada se perde.
 
@@ -66,29 +66,28 @@ Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
 .
 ├── README.md · AGENTS.md · workspace.yaml     # entrypoint + manifesto
 │
-├── applications/<id>/          # PERMANENTE — metadados e docs por aplicação
+├── applications/<id>/          # PERMANENTE — docs + MAPA FÍSICO do código
+│                               #   (application.yaml: code_map, commands)
 ├── knowledge/                  # PERMANENTE — conhecimento reutilizável
 │   ├── languages/ frameworks/ platforms/ practices/ architecture/
 ├── playbooks/<nome>/PLAYBOOK.md  # PERMANENTE — fluxos por tipo de trabalho
-├── agents/<persona>/AGENT.md     # PERMANENTE — personas de IA por responsabilidade
-├── templates/                  # PERMANENTE — moldes avulsos (ADR, API, bug report)
+├── templates/                  # PERMANENTE — moldes avulsos (ADR, contrato de API)
 ├── governance/                 # PERMANENTE — decisions/ (ADRs) + standards/
-├── prompts/                    # COMPARTILHADO — prompts reutilizáveis
 │
 ├── work/                       # TEMPORÁRIO — o trabalho em andamento
-│   ├── active/<EPIC>-<slug>/
+│   ├── active/<EPIC>-<slug>/           # épico
 │   │   ├── epic.yaml · requirements.md · design.md
-│   │   └── <STORY>-<slug>/
+│   │   └── <ITEM>-<slug>/              # work item filho
 │   │       ├── story.yaml · requirements.md · design.md
 │   │       ├── tasks.md · handoff.md
-│   └── archive/                # épicos concluídos
+│   ├── active/<ITEM>-<slug>/           # work item AVULSO (bug/spike sem épico)
+│   └── archive/                        # épicos concluídos
 │
-├── automation/                 # scripts Node.js (sync-kiro, new-epic, new-story...)
+├── automation/                 # scripts Node.js (start/finish-story, sync-kiro...)
 │
 └── (adapters finos por ferramenta — geram/consomem, nunca hospedam)
     ├── .kiro/{steering/, specs/}     # specs/ é uma VIEW GERADA de work/active
-    ├── .github/{copilot-instructions.md, instructions/}
-    └── .cursor/rules/
+    └── .github/{copilot-instructions.md, instructions/}
 ```
 
 > **Os arquivos de exemplo são moldes auto-documentados.** Em vez de um caso
@@ -103,16 +102,16 @@ Regras que todo agente segue (a íntegra está no [`AGENTS.md`](AGENTS.md)):
 | ----- | ----- |
 | `AGENTS.md` | **A fonte de verdade.** Regras do modo workspace, camadas, specs, contexto e convenções. Comece por aqui. |
 | `workspace.yaml` | Manifesto: mapa das camadas e regras globais, lido por automação e agentes. |
-| `applications/<id>/` | Metadados (`application.yaml`) e docs (arquitetura, convenções, integrações, deployment) de uma aplicação. |
-| `knowledge/` | Conhecimento reutilizável entre aplicações — carregado sob demanda pelas histórias. |
-| `work/active/<EPIC>/<STORY>/` | O canônico das specs: épico e história, aninhados de verdade. |
+| `applications/<id>/` | Metadados (`application.yaml` — incluindo `code_map` e `commands`) e docs de uma aplicação. |
+| `knowledge/` | Conhecimento reutilizável entre aplicações — carregado sob demanda pelos work items. |
+| `work/active/` | O canônico das specs: épicos com itens aninhados, e itens avulsos sem épico. |
 | `playbooks/` | Fluxo de execução por tipo de trabalho (feature, bug, refactor...). |
-| `agents/` | Personas de IA por responsabilidade. |
-| `templates/` | Moldes de ADR, contrato de API e bug report. |
+| `templates/` | Moldes de ADR e contrato de API. |
 | `governance/` | ADRs e padrões que cruzam aplicações — incluindo o [modelo operacional](governance/standards/modelo-operacional.md), que define como o workspace é usado no dia a dia. |
-| `automation/` | `start-story.js`/`finish-story.js` (uso diário) + scripts que criam épicos/histórias, arquivam, sincronizam e validam. |
+| `automation/` | `start-story.js`/`finish-story.js` (uso diário) + scripts que criam épicos/itens, arquivam, sincronizam e validam. |
+| `.context/resolved-context.yaml` | **Cache gerado** por `start-story.js` — o contexto já resolvido, para a IA ler 1 arquivo em vez de 6. Nunca versionado. |
 | `.kiro/specs/` | **View gerada** — nunca edite diretamente; edite em `work/active/`. Sincroniza sozinha via git hook. |
-| `.github/copilot-instructions.md` / `.cursor/rules/` | Adapters finos — apontam para o `AGENTS.md`. |
+| `.github/copilot-instructions.md` | Adapter fino — aponta para o `AGENTS.md`. |
 
 ---
 
@@ -150,9 +149,11 @@ descartadas estão em
    GitHub) ou clone e reinicie o histórico.
 2. **Preencha o `AGENTS.md`** e o [`workspace.yaml`](workspace.yaml).
 3. **Registre suas aplicações** em `applications/<id>/` (copie
-   `applications/example-app/`).
+   `applications/example-app/`). Preencha `local_path`, `code_map` e
+   `commands` — é a configuração de maior impacto do workspace.
 4. **Escreva o conhecimento reutilizável** do time em `knowledge/` conforme
-   for surgindo — não tente preencher tudo de uma vez.
+   for surgindo — não tente preencher tudo de uma vez. Um tópico nasce na
+   terceira vez que você explica a mesma coisa para uma IA.
 5. **Rode `git config core.hooksPath hooks`** — mantém `.kiro/specs/`
    sincronizada automaticamente se você usar Kiro.
 6. **Crie seu primeiro épico/história** com `automation/new-epic.js` /
@@ -191,9 +192,9 @@ retoma com o mesmo entendimento, seja qual for a ferramenta.
 ## Notação EARS (nas specs de requisitos)
 
 Os requisitos usam **EARS** (Easy Approach to Requirements Syntax), que torna
-critérios de aceite testáveis e sem ambiguidade. A tabela de padrões vive na
-seção **"Notação EARS"** do [`AGENTS.md`](AGENTS.md). Veja o molde preenchível
-em
+critérios de aceite testáveis e sem ambiguidade. A tabela de padrões vive em
+[`work/README.md`](work/README.md), junto com o resto do manual de criação de
+specs. Veja o molde preenchível em
 [`work/active/PROJ-100-exemplo-epico/PROJ-101-exemplo-historia/requirements.md`](work/active/PROJ-100-exemplo-epico/PROJ-101-exemplo-historia/requirements.md).
 
 ---
@@ -201,9 +202,9 @@ em
 ## Automação
 
 Scripts Node.js (sem dependências) em [`automation/`](automation/README.md):
-gerar a view do Kiro, criar épico/história, arquivar, validar links e gerar
-um índice de contexto. Veja o [`automation/README.md`](automation/README.md)
-para o uso de cada um.
+`start-story.js`/`finish-story.js` para o dia a dia, mais criar épico/item,
+arquivar, sincronizar a view do Kiro e validar links. Veja o
+[`automation/README.md`](automation/README.md) para o uso de cada um.
 
 ---
 

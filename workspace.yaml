@@ -16,25 +16,20 @@ workspace:
 # e para a IA decidir onde procurar/escrever.
 layers:
   permanent:
-    applications: applications/   # metadados e docs por app (arquitetura, convenções...)
+    applications: applications/   # metadados, docs e MAPA FÍSICO do código por app
     knowledge: knowledge/         # conhecimento reutilizável (linguagens, frameworks, práticas)
     playbooks: playbooks/         # fluxos de execução reutilizáveis
-    agents: agents/               # personas de IA por responsabilidade
     templates: templates/         # moldes de documentos
     governance: governance/       # ADRs e padrões
   temporary:
-    active_work: work/active/     # épicos e histórias em andamento
+    active_work: work/active/     # work items em andamento (com ou sem épico)
     archived_work: work/archive/  # trabalho concluído (fora do hot path)
-  shared:
-    prompts: prompts/             # prompts reutilizáveis entre ferramentas
 
 # Adapters: pastas específicas de ferramenta. Devem ser finas e apenas
 # referenciar o conteúdo acima — nunca hospedar conteúdo canônico.
 adapters:
   kiro: .kiro/                    # .kiro/specs/ é uma VIEW GERADA de work/active (veja automation/sync-kiro.js)
   copilot: .github/
-  cursor: .cursor/                # opcional — o Cursor já lê AGENTS.md nativamente na raiz
-  claude_code: null               # lê AGENTS.md diretamente, sem adapter
 
 # Fontes externas que o time usa, e como a IA acessa cada uma. Ajuste os
 # nomes/servidores conforme sua configuração de MCP.
@@ -54,7 +49,7 @@ code_access: local_only
 
 # Regras globais lidas por automation/*.js e pelos agentes.
 rules:
-  one_item_at_a_time: true        # um agente atua em uma história, task ou sub-task por vez
+  one_item_at_a_time: true        # um agente atua em um work item OU uma sub-task por vez
   status_owner: tracker           # nunca copiar status/atribuição para os .md deste repo
   spec_repo_writes: allowed       # pull -> editar -> commit/push é permitido AQUI
   app_repo_writes: code_only_no_commit  # no repo de código: editar sim, commitar/push NÃO
@@ -68,6 +63,13 @@ ai_permissions:
   workspace_other: read_on_request      # demais pastas: escrita só sob pedido explícito
   app_code: write_no_publish      # edita arquivos; sem commit/push/branch
   generated_views: never_edit     # .kiro/specs/ e .context/ — regenere, não edite
+
+# Contexto resolvido: CACHE, não fonte. Sempre regerado por start-story.js.
+# Regra para agentes: nunca leia um resolved-context que você não acabou de gerar.
+resolved_context:
+  path: .context/resolved-context.yaml
+  kind: cache
+  regenerated_by: automation/start-story.js
 
 # Tipos de work item. O tipo é um ATRIBUTO do item (campo `type:` no
 # story.yaml), nunca uma pasta separada. Ver governance/standards/modelo-operacional.md

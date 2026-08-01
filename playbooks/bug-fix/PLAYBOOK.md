@@ -10,14 +10,12 @@ description: Como investigar e corrigir um defeito reportado, isolando a causa r
 
 ## Quando usar
 
-Quando o trabalho for corrigir um comportamento incorreto reportado (via Jira
-ou [`templates/bug-report.md`](../../templates/bug-report.md)), não entregar
-comportamento novo.
+Quando o trabalho for corrigir um comportamento incorreto reportado (card de
+Bug no Jira), não entregar comportamento novo.
 
 ## Pré-requisitos
 
-- Existe um relato do bug (ticket do Jira ou `bug-report.md` preenchido) com
-  passos de reprodução.
+- Existe um relato do bug (card de Bug no Jira) com passos de reprodução.
 
 ## Passo a passo
 
